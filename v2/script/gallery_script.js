@@ -12,6 +12,10 @@ const SLIDE_MS = 12000;       // slideshow interval
 const FADE_S = 1.5;           // crossfade of the slideshow (same as the tv)
 const SKIP_FADE_S = 0.4;      // crossfade when a photo is chosen
 const UPNEXT = 3;             // photos previewed at the bottom of the frame
+// Phones (touch) or mobile data / data saver: load scaled previews instead of the full-size originals
+const LIGHT = matchMedia('(pointer: coarse)').matches ||
+  !!(navigator.connection && (navigator.connection.saveData || navigator.connection.type === 'cellular'));
+const LIGHT_PX = 1600;
 const MAX_TEX = 4096;         // photo texture size cap (full resolution up to this)
 // Depth: a depth map stored next to a photo (photo.jpg -> photo.depth.png) is used as is;
 // otherwise it is estimated in the browser (model downloaded once on first use, then cached).
@@ -416,7 +420,7 @@ function renderTarget(w, h, format) {
 }
 
 function resize() {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, LIGHT ? 1.5 : 2); // phones: fewer pixels to shade
   const w = Math.max(2, Math.round(canvas.clientWidth * dpr)), h = Math.max(2, Math.round(canvas.clientHeight * dpr));
   if (canvas.width === w && canvas.height === h && targets) return;
   canvas.width = w; canvas.height = h;
@@ -589,10 +593,27 @@ let from = null, to = null, fadeStart = 0, fadeLen = FADE_S, lastSwitch = 0;
 
 async function loadPhoto(i) {
   const file = files[i];
-  const res = await fetch(file.url);
-  if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + file.name);
-  const blob = await res.blob();
-  const info = parseMeta(await blob.arrayBuffer());
+  let blob = null, info;
+  if (LIGHT) {
+    // Phones / mobile data: the picture from Nextcloud's scaled preview, the metadata from the first
+    // 128 KB of the original (EXIF / IPTC / XMP live at the start of the file). Falls back to the original.
+    try {
+      const [pre, head] = await Promise.all([
+        fetch(file.preview.replace('x=320&y=320', 'x=' + LIGHT_PX + '&y=' + LIGHT_PX)),
+        fetch(file.url, { headers: { Range: 'bytes=0-131071' } })
+      ]);
+      if (pre.ok && head.ok && /^image\//.test(pre.headers.get('content-type') || '')) {
+        blob = await pre.blob();
+        info = parseMeta(await head.arrayBuffer());
+      }
+    } catch (e) { blob = null; }
+  }
+  if (!blob) {
+    const res = await fetch(file.url);
+    if (!res.ok) throw new Error('HTTP ' + res.status + ' for ' + file.name);
+    blob = await res.blob();
+    info = parseMeta(await blob.arrayBuffer());
+  }
   let bmp = await createImageBitmap(blob);
   const w = bmp.width, h = bmp.height;
   const cap = Math.min(MAX_TEX, gl.getParameter(gl.MAX_TEXTURE_SIZE));
@@ -689,7 +710,7 @@ function thumbSource(i) {
 }
 
 function drawThumb(c, src) {
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const dpr = Math.min(window.devicePixelRatio || 1, LIGHT ? 1.5 : 2); // phones: fewer pixels to shade
   const w = Math.max(1, Math.round(c.clientWidth * dpr)), h = Math.max(1, Math.round(c.clientHeight * dpr));
   c.width = w; c.height = h;
   const sw = src.naturalWidth || src.width, sh = src.naturalHeight || src.height;

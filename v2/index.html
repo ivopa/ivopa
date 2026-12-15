@@ -6,15 +6,14 @@
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="description" content="[indistinct voices over PA] - ivopa: releases, audiovisual works, news, ivopa_tv and ivopa_radio." />
         <link rel="icon" href="data:," />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet" />
+        <link rel="preload" href="style/fonts/source-code-pro-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+        <link rel="stylesheet" href="style/fonts.css?v=1">
         <script>
             // Never inside itself (an old cached station page could load it in the station frame)
             if (window.top !== window) window.top.location.replace(location.href);
         </script>
-        <link rel="stylesheet" href="style/main.css?v=10" />
-        <link rel="stylesheet" href="style/shell.css?v=25" />
+        <link rel="stylesheet" href="style/main.css?v=11" />
+        <link rel="stylesheet" href="style/shell.css?v=27" />
         <noscript><link rel="stylesheet" href="style/noscript.css" /></noscript>
     </head>
     <body class="is-preload">
@@ -76,7 +75,7 @@
                     <section id="news" aria-labelledby="news-title">
                     <h3 id="news-title" class="list-title">news</h3>
                     <span class="image main"
-                        ><img src="images/pic02.jpg" alt="ivopa @ patchlab2026 - Credit Kachna Baraniewicz" title="ivopa @ patchlab2026 - Credit Kachna Baraniewicz"
+                        ><img src="images/pic02.jpg" width="960" height="320" loading="lazy" decoding="async" alt="ivopa @ patchlab2026 - Credit Kachna Baraniewicz" title="ivopa @ patchlab2026 - Credit Kachna Baraniewicz"
                     /></span>
                     <!-- <p>Check the <a href="#contact">contact</a> section for updates</p>
                     <hr />-->
@@ -491,7 +490,8 @@
         <div id="bg"></div>
 
         <!-- Scripts -->
-        <script src="script/index_script.js?v=15"></script>
-        <script src="script/shell_script.js?v=21"></script>
+        <script src="script/index_script.js?v=17"></script>
+        <script src="script/shell_script.js?v=23"></script>
+        <script src="script/eyes.js?v=2"></script>
     </body>
 </html>

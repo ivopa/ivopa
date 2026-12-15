@@ -75,33 +75,7 @@ const activeEl = () => decks[active].el;
 
 /* ---------- UI helpers ---------- */
 
-function toggleSidebar() {
-  sidebar.classList.toggle('collapsed');
-  toggleSidebarBtn.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
-  toggleSidebarBtn.textContent = sidebar.classList.contains('collapsed') ? 'SHOW INFO' : 'HIDE INFO';
-}
 toggleSidebarBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSidebar(); });
-
-function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    container.requestFullscreen().catch(err => console.error('Fullscreen error:', err));
-  } else {
-    document.exitFullscreen();
-  }
-}
-
-function togglePause() {
-  if (!currentTrack) return;
-  const deck = decks[active];
-  if (deck.el.paused) {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    deck.el.play().catch(err => handlePlayError(deck, err));
-  } else {
-    deck.el.pause();
-    const other = decks[1 - active];
-    if (other.fadingOut) finishFadeOut(other);
-  }
-}
 
 function toggleMute() {
   isMuted = !isMuted;
@@ -110,52 +84,7 @@ function toggleMute() {
   showToast(isMuted ? 'MUTED' : 'UNMUTED');
 }
 
-function showToast(text, ms = 2200) {
-  toast = { text, until: performance.now() + ms };
-}
-
-function linkifyText(text) {
-  if (!text || text === '-') return '-';
-  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  return escaped.replace(/(https?:\/\/[^\s<"]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-}
-
-function formatBytes(bytes) {
-  if (!bytes) return 'Unknown';
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB';
-}
-
-function formatDuration(seconds) {
-  if (!Number.isFinite(seconds)) return '--:--';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const mm = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-  return h ? h + ':' + mm : mm;
-}
-
-function inferDateFromFilename(filename) {
-  const match = filename.match(/^(\d{2})(0[1-9]|1[0-2])/);
-  if (!match) return null;
-  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  return months[parseInt(match[2], 10) - 1] + ' ' + (2000 + parseInt(match[1], 10));
-}
-
-function extOf(name) {
-  const m = name.toLowerCase().match(/\.([a-z0-9]+)$/);
-  return m ? m[1] : '';
-}
-
 // Only reveal the immediate parent folder, never the whole tree
-function displayName(track) {
-  return track ? track.path.split('/').slice(-2).join('/') : '';
-}
-
-function baseTitle(track) {
-  return track.name.replace(/\.[^.]+$/, '');
-}
-
 function displayTitle() {
   if (!currentTrack) return '';
   const t = currentMeta?.title || baseTitle(currentTrack);
@@ -307,25 +236,7 @@ function updateLibraryInfo() {
   metaLibrary.textContent = libraryText() + (scanning ? ' (scanning...)' : '');
 }
 
-function learnDuration(track, seconds) {
-  if (!track || !Number.isFinite(seconds) || seconds <= 0) return;
-  track.duration = seconds;
-  if (track.size) {
-    const ext = extOf(track.name);
-    const rate = track.size / seconds;
-    learnedRate[ext] = learnedRate[ext] ? learnedRate[ext] * 0.7 + rate * 0.3 : rate;
-  }
-  updateLibraryInfo();
-}
-
 // New tracks join the current shuffle cycle at random places (never position 0, which may be buffering)
-function insertIntoQueue(indices) {
-  for (const i of indices) {
-    if (!queue.length) { queue.push(i); continue; }
-    queue.splice(1 + Math.floor(Math.random() * queue.length), 0, i);
-  }
-}
-
 /* ---------- Audio tag parsing (ID3v2, MP3 frame, FLAC, Ogg Vorbis/Opus/FLAC, WAV, MP4) ---------- */
 
 function parseAudioMetadata(buffer) {
@@ -592,7 +503,7 @@ function getMeta(idx) {
 
 function makeDeck() {
   const el = new Audio();
-  el.preload = 'auto';
+  el.preload = LOW_DATA ? 'metadata' : 'auto';
   if (!SAME_ORIGIN) el.crossOrigin = 'anonymous';
   const deck = { el, idx: -1, ready: false, failed: false, handedOff: false, fadingOut: false,
     fadeTimer: null, fade: null, norm: null, measL: null, measR: null, buf: null,
@@ -757,43 +668,9 @@ function playStatic(duration = 0.45) {
   src.stop(t + duration + 0.05);
 }
 
-function ramp(param, value, seconds) {
-  const t = audioCtx.currentTime;
-  param.cancelScheduledValues(t);
-  param.setValueAtTime(param.value, t);
-  param.linearRampToValueAtTime(value, t + seconds);
-}
-
 /* ---------- Queue, preloading and transitions ---------- */
 
-function appendShuffled() {
-  let order = playlist.map((_, i) => i).filter(i => !badTracks.has(i));
-  if (!order.length) order = playlist.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  const last = queue.length ? queue[queue.length - 1] : currentIdx;
-  if (order.length > 1 && order[0] === last) order.push(order.shift());
-  queue.push(...order);
-}
-
 // Look ahead without consuming: every track plays once before any repeats
-function peekQueue(n) {
-  while (queue.length <= n) appendShuffled();
-  return queue[n];
-}
-
-function takeNext() {
-  peekQueue(0);
-  return queue.shift();
-}
-
-function schedulePrime(delay) {
-  clearTimeout(primeTimer);
-  primeTimer = setTimeout(primeNext, delay);
-}
-
 // Buffer the next track on the idle deck and read tags for the next few
 function primeNext() {
   if (!playlist.length) return;
@@ -819,24 +696,6 @@ function loadDeck(deck, idx) {
     const rg = parseFloat(meta.rg);
     if (deck.idx === idx && Number.isFinite(rg)) applyReplayGain(deck, rg);
   });
-}
-
-function rewindDeck(deck) {
-  deck.handedOff = false;
-  if (deck.el.currentTime > 0) deck.el.currentTime = 0;
-}
-
-function stopDeck(deck) {
-  deck.el.pause();
-  deck.fade.gain.cancelScheduledValues(0);
-  deck.fade.gain.value = 0;
-}
-
-function fadeOutDeck(deck, seconds) {
-  deck.fadingOut = true;
-  ramp(deck.fade.gain, 0, seconds);
-  clearTimeout(deck.fadeTimer);
-  deck.fadeTimer = setTimeout(() => finishFadeOut(deck), seconds * 1000 + 60);
 }
 
 function finishFadeOut(deck) {
@@ -893,13 +752,6 @@ function advance(manual) {
     renderMeta();
   });
   schedulePrime(PRIME_DELAY_MS); // brought forward by 'canplaythrough' on the new track
-}
-
-function onTimeUpdate(deck) {
-  if (deck !== decks[active] || deck.handedOff || deck.el.paused) return;
-  const d = deck.el.duration;
-  if (!Number.isFinite(d) || d < CROSSFADE_S * 4) return;
-  if (d - deck.el.currentTime <= CROSSFADE_S) advance(false);
 }
 
 function handlePlayError(deck, err) {
@@ -1127,10 +979,8 @@ window.addEventListener('keydown', (e) => {
     case 'KeyK': e.preventDefault(); if (e.shiftKey) clearKept(); else keepCurrent(); break;
     case 'KeyC': e.preventDefault(); copyKept(); break;
     case 'KeyR': e.preventDefault(); requestDownload(); break;
-    case 'KeyH': e.preventDefault(); toggleHiRes(); break;
     case 'KeyO': e.preventDefault(); cycleVis(); break;
     case 'KeyA': e.preventDefault(); toggleExplain(); break;
-    case 'KeyV': e.preventDefault(); autoVis = !autoVis; showToast(autoVis ? 'AUTO VISUAL ON' : 'AUTO VISUAL OFF'); break;
     case 'ArrowRight':
       if (Number.isFinite(el.duration)) el.currentTime = Math.min(el.duration - 0.5, el.currentTime + 10);
       break;
@@ -1152,7 +1002,8 @@ const VIS_NAMES = ['RIDGES', 'SPECTROGRAPH', 'FLOW FIELD', 'GONIOMETER', 'DEPART
 const scene = document.createElement('canvas');
 const sctx = scene.getContext('2d', { alpha: false });
 let W = 480, H = BASE_H, u = 1;
-let hiRes = true; // high resolution by default; [H] switches to the 270-line look
+// Canvas resolution follows the screen, capped: phones (touch, often 3x density) draw at most 540 lines
+const MAX_LINES = matchMedia('(pointer: coarse)').matches ? 540 : 1440;
 let visMode = 0; // 0 = ridges (default)
 let autoVis = true; // a new visual on every track change
 
@@ -1186,7 +1037,7 @@ const grainPattern = ctx.createPattern(grain, 'repeat');
 function resize() {
   const rect = vizWrapper.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  H = hiRes ? Math.max(BASE_H, Math.min(1440, Math.round(rect.height * (window.devicePixelRatio || 1)))) : BASE_H;
+  H = Math.max(BASE_H, Math.min(MAX_LINES, Math.round(rect.height * (window.devicePixelRatio || 1))));
   u = H / BASE_H;
   W = Math.max(160, Math.round(H * rect.width / rect.height));
   canvas.width = scene.width = W;
@@ -1194,12 +1045,6 @@ function resize() {
 }
 new ResizeObserver(resize).observe(vizWrapper);
 resize();
-
-function toggleHiRes() {
-  hiRes = !hiRes;
-  resize();
-  showToast(hiRes ? 'HIGH RES' : 'LOW RES');
-}
 
 function cycleVis() {
   visMode = (visMode + 1) % VIS_NAMES.length;
@@ -1903,63 +1748,6 @@ function drawDepthField() {
 let textBlocks = null, textError = false, textFetchedAt = 0, textBytes = 0;
 let textLines = [], textTotal = 0, textWrapKey = '', textTyped = 0, textHoldUntil = 0;
 
-function parseMarkdown(md) {
-  const blocks = [];
-  for (const raw of md.replace(/\r/g, '').split(/\n\s*\n/)) {
-    for (let b of raw.split('\n').reduce((acc, ln) => {
-      // keep list items as separate blocks
-      if (/^\s*[-*+]\s+/.test(ln) || !acc.length) acc.push(ln); else acc[acc.length - 1] += ' ' + ln;
-      return acc;
-    }, [])) {
-      b = b.trim();
-      if (!b || /^#+\s*$/.test(b)) continue;
-      let kind = 'p';
-      if (/^#{1,6}\s+/.test(b)) { kind = 'h'; b = b.replace(/^#{1,6}\s+/, ''); }
-      else if (/^[-*+]\s+/.test(b)) { kind = 'li'; b = b.replace(/^[-*+]\s+/, ''); }
-      b = b.replace(/!\[[^\]]*\]\([^)]*\)/g, '')          // images
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')          // links -> text
-        .replace(/\\(.)/g, '$1')                          // escapes
-        .replace(/\*+|__|`/g, '')                         // emphasis / code marks
-        .replace(/\s+:/g, ':')
-        .replace(/\s+/g, ' ').trim();
-      if (b) blocks.push({ kind, text: kind === 'h' ? b.toUpperCase() : b });
-    }
-  }
-  return blocks;
-}
-
-async function loadText() {
-  textFetchedAt = Date.now();
-  try {
-    const res = await fetch(TEXT_URL, { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const md = await res.text();
-    textBytes = new TextEncoder().encode(md).length;
-    textBlocks = parseMarkdown(md);
-    textError = false;
-    textWrapKey = '';
-  } catch (err) {
-    console.warn('Text feed unavailable:', err);
-    textError = true;
-  }
-}
-
-function wrapText(cols) {
-  const out = [];
-  for (const b of textBlocks) {
-    const first = b.kind === 'li' ? '· ' : '', cont = b.kind === 'li' ? '  ' : '';
-    let line = first;
-    for (const w of b.text.split(' ')) {
-      if (line.length + w.length > cols && line.trim()) { out.push({ kind: b.kind, text: line.trimEnd() }); line = cont; }
-      line += w + ' ';
-    }
-    out.push({ kind: b.kind, text: line.trimEnd() });
-    if (b.kind !== 'li') out.push({ kind: 'gap', text: '' });
-  }
-  out.push({ kind: 'end', text: '-- end of transmission --' });
-  return out;
-}
-
 const CORRUPT = '░▒▓█/\\|#';
 
 function drawTransmission(now, live) {
@@ -2128,7 +1916,9 @@ function render(now) {
   requestAnimationFrame(render);
   // Frame limiter: steady ~50 fps on 60/120/144 Hz displays
   const elapsed = now - lastFrameAt;
-  const frameMs = !currentTrack || activeEl().paused ? 40 : FRAME_MS; // 25 fps when nothing plays
+  // Docked thumbnail or still off: 10 fps is plenty (saves battery on phones)
+  const idle = document.documentElement.classList.contains('mini') || startScreen.style.display !== 'none';
+  const frameMs = idle ? 100 : !currentTrack || activeEl().paused ? 40 : FRAME_MS; // 25 fps when nothing plays
   if (elapsed < frameMs - 1) return;
   lastFrameAt = elapsed > frameMs * 5 ? now : lastFrameAt + frameMs * Math.max(1, Math.floor(elapsed / frameMs));
   drawFrame(now);

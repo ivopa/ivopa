@@ -626,3 +626,9 @@ html.mini .viz-tools { display: none; }
 #toggle-sidebar, #explain-btn { background: rgba(70, 74, 78, 0.92); }
 #toggle-sidebar:hover, #explain-btn:hover { background: rgba(95, 99, 103, 0.95); }
 #explain-btn.on { background: #fff; }
+
+/* Easter egg: two distant eyes inside the picture (script/eyes.js) */
+.ivopa-eyes { position: absolute; z-index: 15; display: flex; gap: 5px; padding: 12px; opacity: 0; transition: opacity 0.9s ease-in-out; cursor: crosshair; }
+.ivopa-eyes.on { opacity: 0.85; }
+.ivopa-eyes img { width: 3px; height: 3px; display: block; image-rendering: pixelated; transition: transform 0.15s ease-in; }
+.ivopa-eyes.caught img { transform: scaleY(0); }

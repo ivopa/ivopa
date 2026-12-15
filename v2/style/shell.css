@@ -217,7 +217,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid #ffffff; outline-offs
 
 /* Icons: Font Awesome 5 Brands only (the two glyphs used), via the template's .icon classes */
 @font-face { font-family: "Font Awesome 5 Brands"; font-style: normal; font-weight: 400; font-display: block;
-  src: url(webfonts/fa-brands-400.woff2) format("woff2"), url(webfonts/fa-brands-400.woff) format("woff"); }
+  src: url(webfonts/fa-brands-sub.woff) format("woff"); } /* subset: only the 2 glyphs used (1.2 KB) */
 .icon.fa-instagram:before { content: "\f16d"; }
 .icon.fa-mastodon:before { content: "\f4f6"; }
 ul.social-links a.icon { font-size: 1.1rem; color: rgba(255, 255, 255, 0.85); }
@@ -307,3 +307,10 @@ body:not(.is-article-visible) #wrapper { justify-content: center; }
     transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out;
   }
 }
+.image.main img { height: auto; }
+
+/* Easter egg: two distant eyes, somewhere on the page (script/eyes.js) */
+.ivopa-eyes { position: fixed; z-index: 16; display: flex; gap: 5px; padding: 12px; opacity: 0; transition: opacity 0.9s ease-in-out; cursor: crosshair; }
+.ivopa-eyes.on { opacity: 0.85; }
+.ivopa-eyes img { width: 3px; height: 3px; display: block; image-rendering: pixelated; transition: transform 0.15s ease-in; }
+.ivopa-eyes.caught img { transform: scaleY(0); }

@@ -68,33 +68,7 @@ const activeEl = () => decks[active].el;
 
 /* ---------- UI helpers ---------- */
 
-function toggleSidebar() {
-  sidebar.classList.toggle('collapsed');
-  toggleSidebarBtn.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
-  toggleSidebarBtn.textContent = sidebar.classList.contains('collapsed') ? 'SHOW INFO' : 'HIDE INFO';
-}
 toggleSidebarBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSidebar(); });
-
-function toggleFullscreen() {
-  if (!document.fullscreenElement) {
-    container.requestFullscreen().catch(err => console.error('Fullscreen error:', err));
-  } else {
-    document.exitFullscreen();
-  }
-}
-
-function togglePause() {
-  if (!currentTrack) return;
-  const deck = decks[active];
-  if (deck.el.paused) {
-    if (audioCtx.state === 'suspended') audioCtx.resume();
-    deck.el.play().catch(err => handlePlayError(deck, err));
-  } else {
-    deck.el.pause();
-    const other = decks[1 - active];
-    if (other.fadingOut) finishFadeOut(other);
-  }
-}
 
 function toggleMute() {
   isMuted = !isMuted;
@@ -109,52 +83,7 @@ function toggleMono() {
   showToast(vizWrapper.classList.contains('mono') ? 'MONO' : 'COLOUR');
 }
 
-function showToast(text, ms = 2200) {
-  toast = { text, until: performance.now() + ms };
-}
-
-function linkifyText(text) {
-  if (!text || text === '-') return '-';
-  const escaped = text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  return escaped.replace(/(https?:\/\/[^\s<"]+)/g, '<a href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
-}
-
-function formatBytes(bytes) {
-  if (!bytes) return 'Unknown';
-  const mb = bytes / (1024 * 1024);
-  return mb >= 1024 ? (mb / 1024).toFixed(2) + ' GB' : mb.toFixed(1) + ' MB';
-}
-
-function formatDuration(seconds) {
-  if (!Number.isFinite(seconds)) return '--:--';
-  const h = Math.floor(seconds / 3600);
-  const m = Math.floor((seconds % 3600) / 60);
-  const s = Math.floor(seconds % 60);
-  const mm = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-  return h ? h + ':' + mm : mm;
-}
-
-function inferDateFromFilename(filename) {
-  const match = filename.match(/^(\d{2})(0[1-9]|1[0-2])/);
-  if (!match) return null;
-  const months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  return months[parseInt(match[2], 10) - 1] + ' ' + (2000 + parseInt(match[1], 10));
-}
-
-function extOf(name) {
-  const m = name.toLowerCase().match(/\.([a-z0-9]+)$/);
-  return m ? m[1] : '';
-}
-
 // Only reveal the immediate parent folder, never the whole tree
-function displayName(track) {
-  return track ? track.path.split('/').slice(-2).join('/') : '';
-}
-
-function baseTitle(track) {
-  return track.name.replace(/\.[^.]+$/, '');
-}
-
 function updateSpecsDisplay() {
   if (!currentTrack) return;
   const el = activeEl();
@@ -293,24 +222,6 @@ function updateLibraryInfo() {
     (exact ? '' : '~') + formatTotal(total) + (scanning ? ' (scanning...)' : '');
 }
 
-function learnDuration(track, seconds) {
-  if (!track || !Number.isFinite(seconds) || seconds <= 0) return;
-  track.duration = seconds;
-  if (track.size) {
-    const ext = extOf(track.name);
-    const rate = track.size / seconds;
-    learnedRate[ext] = learnedRate[ext] ? learnedRate[ext] * 0.7 + rate * 0.3 : rate;
-  }
-  updateLibraryInfo();
-}
-
-function insertIntoQueue(indices) {
-  for (const i of indices) {
-    if (!queue.length) { queue.push(i); continue; }
-    queue.splice(1 + Math.floor(Math.random() * queue.length), 0, i);
-  }
-}
-
 /* ---------- MP4 / MOV metadata (description, keywords, credits, frame rate) ---------- */
 
 async function extractVideoMetadata(url) {
@@ -379,7 +290,7 @@ function getMeta(idx) {
 
 function makeDeck() {
   const el = document.createElement('video');
-  el.preload = 'auto';
+  el.preload = LOW_DATA ? 'metadata' : 'auto';
   el.playsInline = true;
   el.setAttribute('playsinline', '');
   el.disablePictureInPicture = true;
@@ -532,41 +443,7 @@ function playStatic(duration = 0.4) {
   src.stop(t + duration + 0.05);
 }
 
-function ramp(param, value, seconds) {
-  const t = audioCtx.currentTime;
-  param.cancelScheduledValues(t);
-  param.setValueAtTime(param.value, t);
-  param.linearRampToValueAtTime(value, t + seconds);
-}
-
 /* ---------- Queue, preloading and transitions ---------- */
-
-function appendShuffled() {
-  let order = playlist.map((_, i) => i).filter(i => !badTracks.has(i));
-  if (!order.length) order = playlist.map((_, i) => i);
-  for (let i = order.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [order[i], order[j]] = [order[j], order[i]];
-  }
-  const last = queue.length ? queue[queue.length - 1] : currentIdx;
-  if (order.length > 1 && order[0] === last) order.push(order.shift());
-  queue.push(...order);
-}
-
-function peekQueue(n) {
-  while (queue.length <= n) appendShuffled();
-  return queue[n];
-}
-
-function takeNext() {
-  peekQueue(0);
-  return queue.shift();
-}
-
-function schedulePrime(delay) {
-  clearTimeout(primeTimer);
-  primeTimer = setTimeout(primeNext, delay);
-}
 
 // Buffer the next video on the idle deck (only once the current one is well under way)
 function primeNext() {
@@ -589,24 +466,6 @@ function loadDeck(deck, idx) {
   resetLoudness(deck);
   deck.el.src = playlist[idx].streamUrl;
   deck.el.load();
-}
-
-function rewindDeck(deck) {
-  deck.handedOff = false;
-  if (deck.el.currentTime > 0) deck.el.currentTime = 0;
-}
-
-function stopDeck(deck) {
-  deck.el.pause();
-  deck.fade.gain.cancelScheduledValues(0);
-  deck.fade.gain.value = 0;
-}
-
-function fadeOutDeck(deck, seconds) {
-  deck.fadingOut = true;
-  ramp(deck.fade.gain, 0, seconds);
-  clearTimeout(deck.fadeTimer);
-  deck.fadeTimer = setTimeout(() => finishFadeOut(deck), seconds * 1000 + 60);
 }
 
 function finishFadeOut(deck) {
@@ -664,13 +523,6 @@ function advance(manual) {
     renderMeta();
   });
   schedulePrime(PRIME_DELAY_MS);
-}
-
-function onTimeUpdate(deck) {
-  if (deck !== decks[active] || deck.handedOff || deck.el.paused) return;
-  const d = deck.el.duration;
-  if (!Number.isFinite(d) || d < CROSSFADE_S * 4) return;
-  if (d - deck.el.currentTime <= CROSSFADE_S) advance(false);
 }
 
 function handlePlayError(deck, err) {
@@ -794,7 +646,6 @@ window.addEventListener('keydown', (e) => {
     case 'KeyF': e.preventDefault(); toggleFullscreen(); break;
     case 'KeyI': e.preventDefault(); toggleSidebar(); break;
     case 'KeyM': toggleMute(); break;
-    case 'KeyH': e.preventDefault(); toggleHiRes(); break;
     case 'KeyB': e.preventDefault(); toggleMono(); break;
     case 'KeyA': e.preventDefault(); toggleExplain(); break;
     case 'ArrowRight':
@@ -815,7 +666,9 @@ const FRAME_MS = 1000 / FPS;
 const scene = document.createElement('canvas');
 const sctx = scene.getContext('2d', { alpha: false });
 let W = 480, H = BASE_H, u = 1;
-let loRes = false; // native picture by default; [H] switches to the 270-line rendering
+const loRes = false; // native picture (the 270-line rendering and its [H] toggle were removed)
+// Overlay resolution follows the screen, capped lower on phones (touch, often 3x density)
+const MAX_LINES = matchMedia('(pointer: coarse)').matches ? 540 : 1080;
 let freqData = null;
 let glitch = 0;
 let bassAvg = 0;
@@ -842,7 +695,7 @@ const grainPattern = ctx.createPattern(grain, 'repeat');
 function resize() {
   const rect = vizWrapper.getBoundingClientRect();
   if (!rect.width || !rect.height) return;
-  H = loRes ? BASE_H : Math.max(BASE_H, Math.min(1080, Math.round(rect.height * (window.devicePixelRatio || 1))));
+  H = Math.max(BASE_H, Math.min(MAX_LINES, Math.round(rect.height * (window.devicePixelRatio || 1))));
   u = H / BASE_H;
   W = Math.max(160, Math.round(H * rect.width / rect.height));
   canvas.width = scene.width = W;
@@ -850,12 +703,6 @@ function resize() {
 }
 new ResizeObserver(resize).observe(vizWrapper);
 resize();
-
-function toggleHiRes() {
-  loRes = !loRes;
-  resize();
-  showToast(loRes ? 'LOW RES' : 'HIGH RES');
-}
 
 // Draw a deck's current frame, letterboxed like object-fit: contain
 function drawVideo(c, deck, alpha) {
@@ -952,126 +799,11 @@ function drawOsd(now) {
 }
 
 function render(now) {
-  /* ---------- About: tv.md from Nextcloud (same parser as the radio's transmission visual) ---------- */
-
-let textBlocks = null, textError = false, textFetchedAt = 0, textBytes = 0;
-let textLines = [], textTotal = 0, textWrapKey = '', textTyped = 0, textHoldUntil = 0;
-
-function parseMarkdown(md) {
-  const blocks = [];
-  for (const raw of md.replace(/\r/g, '').split(/\n\s*\n/)) {
-    for (let b of raw.split('\n').reduce((acc, ln) => {
-      // keep list items as separate blocks
-      if (/^\s*[-*+]\s+/.test(ln) || !acc.length) acc.push(ln); else acc[acc.length - 1] += ' ' + ln;
-      return acc;
-    }, [])) {
-      b = b.trim();
-      if (!b || /^#+\s*$/.test(b)) continue;
-      let kind = 'p';
-      if (/^#{1,6}\s+/.test(b)) { kind = 'h'; b = b.replace(/^#{1,6}\s+/, ''); }
-      else if (/^[-*+]\s+/.test(b)) { kind = 'li'; b = b.replace(/^[-*+]\s+/, ''); }
-      b = b.replace(/!\[[^\]]*\]\([^)]*\)/g, '')          // images
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')          // links -> text
-        .replace(/\\(.)/g, '$1')                          // escapes
-        .replace(/\*+|__|`/g, '')                         // emphasis / code marks
-        .replace(/\s+:/g, ':')
-        .replace(/\s+/g, ' ').trim();
-      if (b) blocks.push({ kind, text: kind === 'h' ? b.toUpperCase() : b });
-    }
-  }
-  return blocks;
-}
-
-async function loadText() {
-  textFetchedAt = Date.now();
-  try {
-    const res = await fetch(TEXT_URL, { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const md = await res.text();
-    textBytes = new TextEncoder().encode(md).length;
-    textBlocks = parseMarkdown(md);
-    textError = false;
-    textWrapKey = '';
-  } catch (err) {
-    console.warn('Text feed unavailable:', err);
-    textError = true;
-  }
-}
-
-function wrapText(cols) {
-  const out = [];
-  for (const b of textBlocks) {
-    const first = b.kind === 'li' ? '· ' : '', cont = b.kind === 'li' ? '  ' : '';
-    let line = first;
-    for (const w of b.text.split(' ')) {
-      if (line.length + w.length > cols && line.trim()) { out.push({ kind: b.kind, text: line.trimEnd() }); line = cont; }
-      line += w + ' ';
-    }
-    out.push({ kind: b.kind, text: line.trimEnd() });
-    if (b.kind !== 'li') out.push({ kind: 'gap', text: '' });
-  }
-  out.push({ kind: 'end', text: '-- end of transmission --' });
-  return out;
-}
-
-function drawTransmission(now, live) {
-  if (Date.now() - textFetchedAt > 10 * 60 * 1000) loadText(); // refresh every 10 min
-  const px = v => Math.round(v * u);
-  const font = (weight) => `${weight} ${Math.round(8 * u * 0.88)}px ${FONT}`;
-  const top = px(66), bottom = H - px(26);
-  ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
-  ctx.fillRect(0, 0, W, H);
-  ctx.font = font(400);
-  ctx.textBaseline = 'top';
-  ctx.textAlign = 'left';
-  if (!textBlocks) {
-    ctx.textAlign = 'center';
-    ctx.fillStyle = `rgba(232, 232, 232, ${Math.floor(now / 500) % 2 ? 0.8 : 0.4})`;
-    ctx.fillText(textError ? 'NO CARRIER' : 'RECEIVING...', W / 2, H / 2 - px(4));
-    return;
-  }
-  const cw = ctx.measureText('M').width;
-  const x0 = px(12);
-  const cols = Math.max(20, Math.floor((W - 2 * x0) / cw));
-  const key = cols + '|' + textBytes;
-  if (key !== textWrapKey) {
-    textLines = wrapText(cols);
-    textTotal = textLines.reduce((s, l) => s + l.text.length + 1, 0);
-    textWrapKey = key;
-    textTyped = Math.min(textTyped, textTotal);
-  }
-  if (textTyped >= textTotal) {
-    if (!textHoldUntil) textHoldUntil = now + 6000;
-    else if (now > textHoldUntil) { textTyped = 0; textHoldUntil = 0; }
-  } else {
-    textTyped += live ? 0.35 + Math.min(1, bassAvg * 3) * 1.2 : 0.25;
-  }
-  const lineH = px(10);
-  const visible = Math.max(1, Math.floor((bottom - top) / lineH) - 2);
-  const shown = [];
-  let budget = Math.floor(textTyped);
-  for (const ln of textLines) {
-    if (budget <= 0) break;
-    shown.push({ kind: ln.kind, text: ln.text.slice(0, budget) });
-    budget -= ln.text.length + 1;
-  }
-  const view = shown.slice(-visible);
-  ctx.fillStyle = 'rgba(232, 232, 232, 0.45)';
-  ctx.fillText('RX ' + textBytes + ' B · LINE ' + shown.length + '/' + textLines.length, x0, top);
-  view.forEach((ln, k) => {
-    const y = top + lineH * (k + 2);
-    ctx.font = font(ln.kind === 'h' ? 700 : 400);
-    ctx.fillStyle = `rgba(232, 232, 232, ${ln.kind === 'h' ? 1 : ln.kind === 'end' ? 0.4 : 0.78})`;
-    ctx.fillText(ln.text, x0, y);
-    if (k === view.length - 1 && Math.floor(now / 400) % 2) {
-      ctx.fillRect(Math.round(x0 + ctx.measureText(ln.text).width + u), y, Math.ceil(4 * u), px(7));
-    }
-  });
-}
-
-requestAnimationFrame(render);
+  requestAnimationFrame(render);
   const elapsed = now - lastFrameAt;
-  const frameMs = !currentTrack || activeEl().paused ? 40 : FRAME_MS; // 25 fps when nothing plays
+  // Docked thumbnail or still off: 10 fps is plenty (saves battery on phones)
+  const idle = document.documentElement.classList.contains('mini') || startScreen.style.display !== 'none';
+  const frameMs = idle ? 100 : !currentTrack || activeEl().paused ? 40 : FRAME_MS; // 25 fps when nothing plays
   if (elapsed < frameMs - 1) return;
   lastFrameAt = elapsed > frameMs * 5 ? now : lastFrameAt + frameMs * Math.max(1, Math.floor(elapsed / frameMs));
   drawFrame(now);
@@ -1154,63 +886,6 @@ function drawFrame(now) {
 
 let textBlocks = null, textError = false, textFetchedAt = 0, textBytes = 0;
 let textLines = [], textTotal = 0, textWrapKey = '', textTyped = 0, textHoldUntil = 0;
-
-function parseMarkdown(md) {
-  const blocks = [];
-  for (const raw of md.replace(/\r/g, '').split(/\n\s*\n/)) {
-    for (let b of raw.split('\n').reduce((acc, ln) => {
-      // keep list items as separate blocks
-      if (/^\s*[-*+]\s+/.test(ln) || !acc.length) acc.push(ln); else acc[acc.length - 1] += ' ' + ln;
-      return acc;
-    }, [])) {
-      b = b.trim();
-      if (!b || /^#+\s*$/.test(b)) continue;
-      let kind = 'p';
-      if (/^#{1,6}\s+/.test(b)) { kind = 'h'; b = b.replace(/^#{1,6}\s+/, ''); }
-      else if (/^[-*+]\s+/.test(b)) { kind = 'li'; b = b.replace(/^[-*+]\s+/, ''); }
-      b = b.replace(/!\[[^\]]*\]\([^)]*\)/g, '')          // images
-        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')          // links -> text
-        .replace(/\\(.)/g, '$1')                          // escapes
-        .replace(/\*+|__|`/g, '')                         // emphasis / code marks
-        .replace(/\s+:/g, ':')
-        .replace(/\s+/g, ' ').trim();
-      if (b) blocks.push({ kind, text: kind === 'h' ? b.toUpperCase() : b });
-    }
-  }
-  return blocks;
-}
-
-async function loadText() {
-  textFetchedAt = Date.now();
-  try {
-    const res = await fetch(TEXT_URL, { cache: 'no-cache' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const md = await res.text();
-    textBytes = new TextEncoder().encode(md).length;
-    textBlocks = parseMarkdown(md);
-    textError = false;
-    textWrapKey = '';
-  } catch (err) {
-    console.warn('Text feed unavailable:', err);
-    textError = true;
-  }
-}
-
-function wrapText(cols) {
-  const out = [];
-  for (const b of textBlocks) {
-    const first = b.kind === 'li' ? '· ' : '', cont = b.kind === 'li' ? '  ' : '';
-    let line = first;
-    for (const w of b.text.split(' ')) {
-      if (line.length + w.length > cols && line.trim()) { out.push({ kind: b.kind, text: line.trimEnd() }); line = cont; }
-      line += w + ' ';
-    }
-    out.push({ kind: b.kind, text: line.trimEnd() });
-    if (b.kind !== 'li') out.push({ kind: 'gap', text: '' });
-  }
-  out.push({ kind: 'end', text: '-- end of transmission --' });
-  return out;
-}
 
 function drawTransmission(now, live) {
   if (Date.now() - textFetchedAt > 10 * 60 * 1000) loadText(); // refresh every 10 min

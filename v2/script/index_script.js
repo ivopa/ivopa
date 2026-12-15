@@ -69,7 +69,10 @@
   const lines = E.map(() => svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'line')));
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   const tilt = -0.6155; // atan(1 / sqrt 2): the isometric view
+  let lastSpin = 0;
   function spin(now) {
+    if (!still.matches && now - lastSpin < 80) { requestAnimationFrame(spin); return; } // ~12 fps is enough
+    lastSpin = now;
     const a = Math.PI / 4 + (still.matches ? 0 : now / 1500);
     const P = V.map(([x, y, z]) => {
       const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
@@ -79,6 +82,24 @@
     if (!still.matches) requestAnimationFrame(spin);
   }
   requestAnimationFrame(spin);
+  /* ---------- Two quiet things ---------- */
+  // 1. for whoever opens the console
+  console.log('%c[indistinct voices over PA]%c\n\nsource known. self-hosted, hand-drawn, no trackers.\ntry typing the name.', 'font: 600 13px monospace; letter-spacing: 2px', 'font: 12px monospace; color: #888');
+  // 2. typing "ivopa" anywhere: the name is announced in its other language for a moment
+  const AR = '[أصوات غير واضحة عبر مكبرات الصوت]';
+  let typed = '', swapTimer = 0;
+  window.addEventListener('keydown', e => {
+    if (e.metaKey || e.ctrlKey || e.altKey || e.key.length !== 1) return;
+    typed = (typed + e.key.toLowerCase()).slice(-5);
+    if (typed !== 'ivopa') return;
+    typed = '';
+    if (swapTimer) return; // already showing
+    const title = document.querySelector('#header .site-title a');
+    const before = title.textContent, docBefore = document.title;
+    title.textContent = AR; title.setAttribute('dir', 'rtl'); title.setAttribute('lang', 'ar');
+    document.title = AR;
+    swapTimer = setTimeout(() => { swapTimer = 0; title.textContent = before; title.removeAttribute('dir'); title.removeAttribute('lang'); document.title = docBefore; }, 4000);
+  });
   window.addEventListener('hashchange', route);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 

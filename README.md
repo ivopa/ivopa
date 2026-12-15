@@ -40,7 +40,14 @@ there is no analytics.
 
 **minimal by intent.** plain html, css and javascript. no framework, no
 build step, no bundler. the visuals are drawn by hand on canvas and webgl.
-one typeface. black, white, thin rules, 4px corners.
+one typeface, served from here like everything else: no third-party
+requests on load. black, white, thin rules, 4px corners.
+
+**light on the visitor.** stations draw at 10 fps when docked or idle and at
+a capped resolution on phones; on mobile data the next track or video is
+buffered only near the end of the current one; the gallery loads scaled
+previews on phones and remembers its depth maps; the icon font holds two
+glyphs.
 
 **in the browser, on the visitor's machine.**
 - radio: loudness normalisation, spectrum, bpm and a set of monochrome
@@ -67,7 +74,8 @@ v2/                  the current site
   tv.html            ivopa_tv
   gallery.html       ivopa_gallery
   ir.html            ivopa_ir, an impulse-response study (not linked from the menu)
-  script/            one script per page, plus the shell that keeps stations alive
+  script/            one script per page, the shell that keeps stations alive,
+                     station_common.js (shared by radio and tv), and a few small helpers
   style/             main.css (template), shell.css (page), style.css (stations)
   images/            the few images the page itself uses
 index.html, assets/  the previous version of the site, kept as it was
@@ -88,11 +96,33 @@ stations stay on "press to power on" and the gallery cannot list its photos,
 unless the server is set to allow that origin. this is a feature of keeping
 the media at home, not a bug.
 
+## caching
+
+every stylesheet and script is linked with a `?v=` number that changes with
+each edit, so the server can let browsers keep them for a long time.
+on the host, for example:
+
+```
+# apache (.htaccess)
+<FilesMatch "\.(css|js|woff2?|gif|png|jpg)$">
+  Header set Cache-Control "public, max-age=31536000, immutable"
+</FilesMatch>
+<FilesMatch "\.html$">
+  Header set Cache-Control "no-cache"
+</FilesMatch>
+
+# nginx
+location ~* \.(css|js|woff2?|gif|png|jpg)$ { add_header Cache-Control "public, max-age=31536000, immutable"; }
+location ~* \.html$ { add_header Cache-Control "no-cache"; }
+```
+
+github pages does not allow custom headers (it caches for ten minutes).
+
 ## credits
 
 - design based on [Dimension](https://html5up.net/dimension) by HTML5 UP — CC BY 3.0
-- type: [Source Code Pro](https://fonts.google.com/specimen/Source+Code+Pro) by Paul D. Hunt / Adobe — SIL OFL 1.1
-- icons: [Font Awesome Free](https://fontawesome.com) (brands) — CC BY 4.0 / SIL OFL 1.1
+- type: [Source Code Pro](https://github.com/adobe-fonts/source-code-pro) by Paul D. Hunt / Adobe — SIL OFL 1.1, self-hosted (latin subsets)
+- icons: [Font Awesome Free](https://fontawesome.com) (two brand glyphs, subset) — CC BY 4.0 / SIL OFL 1.1
 - gallery depth: [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) — Apache-2.0,
   run with [Transformers.js](https://github.com/huggingface/transformers.js) — Apache-2.0,
   and [ONNX Runtime Web](https://onnxruntime.ai) — MIT
@@ -109,6 +139,8 @@ code written for this site — is © [indistinct voices over PA], all rights
 reserved. ask before reusing.
 
 contact: through the site.
+
+(keep an eye out.)
 
 ---
 
