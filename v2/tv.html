@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="style/style.css?v=11">
+  <link rel="stylesheet" href="style/style.css?v=12">
   <script>
     // The stations live inside the home page (so the menu never interrupts them)
     if (window.top === window) location.replace('index.html#tv');
@@ -22,6 +22,7 @@
       <div id="scanlines"></div>
       <div id="vignette"></div>
       <button id="toggle-sidebar" title="Toggle Metadata Panel [I]">HIDE INFO</button>
+      <button id="explain-btn" title="About this station [A]">about</button>
       <div id="start-screen">
         <button id="start-btn">press to power on</button>
         <div id="status-msg">Waiting for signal...</div>
@@ -47,6 +48,14 @@
             <button class="action-btn" id="mute-btn" title="Mute [M]" disabled>mute</button>
           </div>
         </div>
+        <div class="touch-controls">
+          <button class="action-btn" data-key="ArrowLeft">&minus;10s</button>
+          <button class="action-btn" data-key="ArrowRight">+10s</button>
+          <button class="action-btn" data-key="KeyB">mono</button>
+          <button class="action-btn" data-key="KeyH">hi / lo res</button>
+          <button class="action-btn" data-key="KeyF">fullscreen</button>
+          <button class="action-btn" data-key="KeyT">radio</button>
+        </div>
         <div class="controls-guide">
           <div><strong>[SPACE]</strong> Next</div>
           <div><strong>[P]</strong> Pause</div>
@@ -57,6 +66,7 @@
           <div><strong>[H]</strong> Hi / Lo res</div>
           <div><strong>[B]</strong> Mono</div>
           <div><strong>[T]</strong> Radio</div>
+          <div><strong>[A]</strong> About</div>
         </div>
         <div class="social">
           <a href="https://www.subvert.fm/indistinct-voices-over-pa" target="_blank" rel="noopener noreferrer" class="social-text" title="Subvert">SUBVERT</a>
@@ -67,7 +77,7 @@
     </div>
   </div>
 
-  <script src="script/tv_script.js?v=5"></script>
+  <script src="script/tv_script.js?v=6"></script>
   <script src="script/station_embed.js?v=5"></script>
 </body>
 </html>

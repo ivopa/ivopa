@@ -5,7 +5,7 @@
   that is never moved in the DOM (moving an iframe reloads it): only its geometry changes.
 */
 (() => {
-  const STATIONS = { tv: { src: 'tv.html?v=11', name: 'ivopa_tv' }, radio: { src: 'radio.html?v=11', name: 'ivopa_radio' } };
+  const STATIONS = { tv: { src: 'tv.html?v=12', name: 'ivopa_tv' }, radio: { src: 'radio.html?v=12', name: 'ivopa_radio' } };
   // Framed pages without sound: shown under the menu, removed when left (a running station stays docked)
   const PAGES = { gallery: { src: 'gallery.html?v=12', name: 'ivopa_gallery' } };
   let page = null, pageId = null;

@@ -1073,11 +1073,37 @@ startBtn.addEventListener('click', async () => {
   }
 });
 
+// Tapping the picture changes track, like [Space] (or resumes when autoplay was blocked)
 vizWrapper.addEventListener('click', (e) => {
   if (startScreen.style.display !== 'none' || e.target !== canvas) return;
-  if (toast && toast.text === 'CLICK TO RESUME') toast = null;
-  togglePause();
+  if (toast && toast.text === 'CLICK TO RESUME') { toast = null; togglePause(); return; }
+  if (currentTrack) advance(true);
 });
+
+// About: switch to the transmission visual (radio.md) and back
+const explainBtn = document.getElementById('explain-btn');
+let explainPrev = null;
+function toggleExplain() {
+  if (visMode !== 7) {
+    explainPrev = { mode: visMode, auto: autoVis };
+    visMode = 7; autoVis = false;
+    textTyped = 0; textHoldUntil = 0;
+    showToast('ABOUT');
+  } else {
+    visMode = explainPrev ? explainPrev.mode : 0;
+    autoVis = explainPrev ? explainPrev.auto : autoVis;
+    explainPrev = null;
+    showToast('VIS ' + (visMode + 1) + '/' + VIS_NAMES.length + ' · ' + VIS_NAMES[visMode]);
+  }
+  glitch = Math.max(glitch, 0.8);
+}
+explainBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleExplain(); });
+
+// Touch controls: each button replays its keyboard shortcut
+document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', (e) => {
+  e.stopPropagation();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: b.dataset.key, shiftKey: e.shiftKey }));
+}));
 
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
@@ -1095,6 +1121,7 @@ window.addEventListener('keydown', (e) => {
     case 'KeyR': e.preventDefault(); requestDownload(); break;
     case 'KeyH': e.preventDefault(); toggleHiRes(); break;
     case 'KeyO': e.preventDefault(); cycleVis(); break;
+    case 'KeyA': e.preventDefault(); toggleExplain(); break;
     case 'KeyV': e.preventDefault(); autoVis = !autoVis; showToast(autoVis ? 'AUTO VISUAL ON' : 'AUTO VISUAL OFF'); break;
     case 'ArrowRight':
       if (Number.isFinite(el.duration)) el.currentTime = Math.min(el.duration - 0.5, el.currentTime + 10);
@@ -2157,6 +2184,7 @@ function drawFrame(now) {
     case 7: drawTransmission(now, live); break;
   }
   drawOsd(now);
+  explainBtn.classList.toggle('on', visMode === 7);
 
   // Output: copy scene with horizontal slice displacement
   ctx.globalCompositeOperation = 'source-over';

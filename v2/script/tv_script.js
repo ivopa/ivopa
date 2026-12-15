@@ -1,6 +1,7 @@
 /* ---------- Configuration ---------- */
 
 const SHARE_URL = "https://n3xt.unlog.ca/index.php/s/qRGEPqya2AsAGjf";
+const TEXT_URL = "https://n3xt.unlog.ca/public.php/dav/files/zotHBYH8S5Fwde5"; // tv.md (about)
 const VIDEO_EXTS = ['.mp4', '.m4v', '.webm', '.ogv', '.mov'];
 
 const TARGET_LUFS = -16;     // loudness normalization target for the soundtrack
@@ -747,11 +748,30 @@ startBtn.addEventListener('click', async () => {
   }
 });
 
+// Tapping the picture changes video, like [Space] (or resumes when autoplay was blocked)
 vizWrapper.addEventListener('click', (e) => {
   if (startScreen.style.display !== 'none' || e.target !== canvas) return;
-  if (toast && toast.text === 'CLICK TO RESUME') toast = null;
-  togglePause();
+  if (toast && toast.text === 'CLICK TO RESUME') { toast = null; togglePause(); return; }
+  if (currentTrack) advance(true);
 });
+
+// About: tv.md received over the picture like a teleprinter
+const explainBtn = document.getElementById('explain-btn');
+let explainOn = false;
+function toggleExplain() {
+  explainOn = !explainOn;
+  if (explainOn) { textTyped = 0; textHoldUntil = 0; }
+  explainBtn.classList.toggle('on', explainOn);
+  glitch = Math.max(glitch, 0.8);
+  showToast(explainOn ? 'ABOUT' : 'PICTURE');
+}
+explainBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleExplain(); });
+
+// Touch controls: each button replays its keyboard shortcut
+document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', (e) => {
+  e.stopPropagation();
+  window.dispatchEvent(new KeyboardEvent('keydown', { code: b.dataset.key }));
+}));
 nextBtn.addEventListener('click', () => advance(true));
 pauseBtn.addEventListener('click', togglePause);
 muteBtn.addEventListener('click', toggleMute);
@@ -769,6 +789,7 @@ window.addEventListener('keydown', (e) => {
     case 'KeyM': toggleMute(); break;
     case 'KeyH': e.preventDefault(); toggleHiRes(); break;
     case 'KeyB': e.preventDefault(); toggleMono(); break;
+    case 'KeyA': e.preventDefault(); toggleExplain(); break;
     case 'ArrowRight':
       if (Number.isFinite(el.duration)) el.currentTime = Math.min(el.duration - 0.5, el.currentTime + 10);
       break;
@@ -922,7 +943,124 @@ function drawOsd(now) {
 }
 
 function render(now) {
-  requestAnimationFrame(render);
+  /* ---------- About: tv.md from Nextcloud (same parser as the radio's transmission visual) ---------- */
+
+let textBlocks = null, textError = false, textFetchedAt = 0, textBytes = 0;
+let textLines = [], textTotal = 0, textWrapKey = '', textTyped = 0, textHoldUntil = 0;
+
+function parseMarkdown(md) {
+  const blocks = [];
+  for (const raw of md.replace(/\r/g, '').split(/\n\s*\n/)) {
+    for (let b of raw.split('\n').reduce((acc, ln) => {
+      // keep list items as separate blocks
+      if (/^\s*[-*+]\s+/.test(ln) || !acc.length) acc.push(ln); else acc[acc.length - 1] += ' ' + ln;
+      return acc;
+    }, [])) {
+      b = b.trim();
+      if (!b || /^#+\s*$/.test(b)) continue;
+      let kind = 'p';
+      if (/^#{1,6}\s+/.test(b)) { kind = 'h'; b = b.replace(/^#{1,6}\s+/, ''); }
+      else if (/^[-*+]\s+/.test(b)) { kind = 'li'; b = b.replace(/^[-*+]\s+/, ''); }
+      b = b.replace(/!\[[^\]]*\]\([^)]*\)/g, '')          // images
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')          // links -> text
+        .replace(/\\(.)/g, '$1')                          // escapes
+        .replace(/\*+|__|`/g, '')                         // emphasis / code marks
+        .replace(/\s+:/g, ':')
+        .replace(/\s+/g, ' ').trim();
+      if (b) blocks.push({ kind, text: kind === 'h' ? b.toUpperCase() : b });
+    }
+  }
+  return blocks;
+}
+
+async function loadText() {
+  textFetchedAt = Date.now();
+  try {
+    const res = await fetch(TEXT_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const md = await res.text();
+    textBytes = new TextEncoder().encode(md).length;
+    textBlocks = parseMarkdown(md);
+    textError = false;
+    textWrapKey = '';
+  } catch (err) {
+    console.warn('Text feed unavailable:', err);
+    textError = true;
+  }
+}
+
+function wrapText(cols) {
+  const out = [];
+  for (const b of textBlocks) {
+    const first = b.kind === 'li' ? '· ' : '', cont = b.kind === 'li' ? '  ' : '';
+    let line = first;
+    for (const w of b.text.split(' ')) {
+      if (line.length + w.length > cols && line.trim()) { out.push({ kind: b.kind, text: line.trimEnd() }); line = cont; }
+      line += w + ' ';
+    }
+    out.push({ kind: b.kind, text: line.trimEnd() });
+    if (b.kind !== 'li') out.push({ kind: 'gap', text: '' });
+  }
+  out.push({ kind: 'end', text: '-- end of transmission --' });
+  return out;
+}
+
+function drawTransmission(now, live) {
+  if (Date.now() - textFetchedAt > 10 * 60 * 1000) loadText(); // refresh every 10 min
+  const px = v => Math.round(v * u);
+  const font = (weight) => `${weight} ${Math.round(8 * u * 0.88)}px ${FONT}`;
+  const top = px(66), bottom = H - px(26);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = font(400);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  if (!textBlocks) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(232, 232, 232, ${Math.floor(now / 500) % 2 ? 0.8 : 0.4})`;
+    ctx.fillText(textError ? 'NO CARRIER' : 'RECEIVING...', W / 2, H / 2 - px(4));
+    return;
+  }
+  const cw = ctx.measureText('M').width;
+  const x0 = px(12);
+  const cols = Math.max(20, Math.floor((W - 2 * x0) / cw));
+  const key = cols + '|' + textBytes;
+  if (key !== textWrapKey) {
+    textLines = wrapText(cols);
+    textTotal = textLines.reduce((s, l) => s + l.text.length + 1, 0);
+    textWrapKey = key;
+    textTyped = Math.min(textTyped, textTotal);
+  }
+  if (textTyped >= textTotal) {
+    if (!textHoldUntil) textHoldUntil = now + 6000;
+    else if (now > textHoldUntil) { textTyped = 0; textHoldUntil = 0; }
+  } else {
+    textTyped += live ? 0.35 + Math.min(1, bassAvg * 3) * 1.2 : 0.25;
+  }
+  const lineH = px(10);
+  const visible = Math.max(1, Math.floor((bottom - top) / lineH) - 2);
+  const shown = [];
+  let budget = Math.floor(textTyped);
+  for (const ln of textLines) {
+    if (budget <= 0) break;
+    shown.push({ kind: ln.kind, text: ln.text.slice(0, budget) });
+    budget -= ln.text.length + 1;
+  }
+  const view = shown.slice(-visible);
+  ctx.fillStyle = 'rgba(232, 232, 232, 0.45)';
+  ctx.fillText('RX ' + textBytes + ' B · LINE ' + shown.length + '/' + textLines.length, x0, top);
+  view.forEach((ln, k) => {
+    const y = top + lineH * (k + 2);
+    ctx.font = font(ln.kind === 'h' ? 700 : 400);
+    ctx.fillStyle = `rgba(232, 232, 232, ${ln.kind === 'h' ? 1 : ln.kind === 'end' ? 0.4 : 0.78})`;
+    ctx.fillText(ln.text, x0, y);
+    if (k === view.length - 1 && Math.floor(now / 400) % 2) {
+      ctx.fillRect(Math.round(x0 + ctx.measureText(ln.text).width + u), y, Math.ceil(4 * u), px(7));
+    }
+  });
+}
+
+requestAnimationFrame(render);
   const elapsed = now - lastFrameAt;
   const frameMs = !currentTrack || activeEl().paused ? 40 : FRAME_MS; // 25 fps when nothing plays
   if (elapsed < frameMs - 1) return;
@@ -999,7 +1137,125 @@ function drawFrame(now) {
   ctx.fillRect(0, 0, W / u + 128, H / u + 128);
   ctx.restore();
 
+  if (explainOn) drawTransmission(now, live);
   drawOsd(now);
+}
+
+/* ---------- About: tv.md from Nextcloud (same parser as the radio's transmission visual) ---------- */
+
+let textBlocks = null, textError = false, textFetchedAt = 0, textBytes = 0;
+let textLines = [], textTotal = 0, textWrapKey = '', textTyped = 0, textHoldUntil = 0;
+
+function parseMarkdown(md) {
+  const blocks = [];
+  for (const raw of md.replace(/\r/g, '').split(/\n\s*\n/)) {
+    for (let b of raw.split('\n').reduce((acc, ln) => {
+      // keep list items as separate blocks
+      if (/^\s*[-*+]\s+/.test(ln) || !acc.length) acc.push(ln); else acc[acc.length - 1] += ' ' + ln;
+      return acc;
+    }, [])) {
+      b = b.trim();
+      if (!b || /^#+\s*$/.test(b)) continue;
+      let kind = 'p';
+      if (/^#{1,6}\s+/.test(b)) { kind = 'h'; b = b.replace(/^#{1,6}\s+/, ''); }
+      else if (/^[-*+]\s+/.test(b)) { kind = 'li'; b = b.replace(/^[-*+]\s+/, ''); }
+      b = b.replace(/!\[[^\]]*\]\([^)]*\)/g, '')          // images
+        .replace(/\[([^\]]*)\]\([^)]*\)/g, '$1')          // links -> text
+        .replace(/\\(.)/g, '$1')                          // escapes
+        .replace(/\*+|__|`/g, '')                         // emphasis / code marks
+        .replace(/\s+:/g, ':')
+        .replace(/\s+/g, ' ').trim();
+      if (b) blocks.push({ kind, text: kind === 'h' ? b.toUpperCase() : b });
+    }
+  }
+  return blocks;
+}
+
+async function loadText() {
+  textFetchedAt = Date.now();
+  try {
+    const res = await fetch(TEXT_URL, { cache: 'no-cache' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const md = await res.text();
+    textBytes = new TextEncoder().encode(md).length;
+    textBlocks = parseMarkdown(md);
+    textError = false;
+    textWrapKey = '';
+  } catch (err) {
+    console.warn('Text feed unavailable:', err);
+    textError = true;
+  }
+}
+
+function wrapText(cols) {
+  const out = [];
+  for (const b of textBlocks) {
+    const first = b.kind === 'li' ? '· ' : '', cont = b.kind === 'li' ? '  ' : '';
+    let line = first;
+    for (const w of b.text.split(' ')) {
+      if (line.length + w.length > cols && line.trim()) { out.push({ kind: b.kind, text: line.trimEnd() }); line = cont; }
+      line += w + ' ';
+    }
+    out.push({ kind: b.kind, text: line.trimEnd() });
+    if (b.kind !== 'li') out.push({ kind: 'gap', text: '' });
+  }
+  out.push({ kind: 'end', text: '-- end of transmission --' });
+  return out;
+}
+
+function drawTransmission(now, live) {
+  if (Date.now() - textFetchedAt > 10 * 60 * 1000) loadText(); // refresh every 10 min
+  const px = v => Math.round(v * u);
+  const font = (weight) => `${weight} ${Math.round(8 * u * 0.88)}px ${FONT}`;
+  const top = px(66), bottom = H - px(26);
+  ctx.fillStyle = 'rgba(0, 0, 0, 0.82)';
+  ctx.fillRect(0, 0, W, H);
+  ctx.font = font(400);
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  if (!textBlocks) {
+    ctx.textAlign = 'center';
+    ctx.fillStyle = `rgba(232, 232, 232, ${Math.floor(now / 500) % 2 ? 0.8 : 0.4})`;
+    ctx.fillText(textError ? 'NO CARRIER' : 'RECEIVING...', W / 2, H / 2 - px(4));
+    return;
+  }
+  const cw = ctx.measureText('M').width;
+  const x0 = px(12);
+  const cols = Math.max(20, Math.floor((W - 2 * x0) / cw));
+  const key = cols + '|' + textBytes;
+  if (key !== textWrapKey) {
+    textLines = wrapText(cols);
+    textTotal = textLines.reduce((s, l) => s + l.text.length + 1, 0);
+    textWrapKey = key;
+    textTyped = Math.min(textTyped, textTotal);
+  }
+  if (textTyped >= textTotal) {
+    if (!textHoldUntil) textHoldUntil = now + 6000;
+    else if (now > textHoldUntil) { textTyped = 0; textHoldUntil = 0; }
+  } else {
+    textTyped += live ? 0.35 + Math.min(1, bassAvg * 3) * 1.2 : 0.25;
+  }
+  const lineH = px(10);
+  const visible = Math.max(1, Math.floor((bottom - top) / lineH) - 2);
+  const shown = [];
+  let budget = Math.floor(textTyped);
+  for (const ln of textLines) {
+    if (budget <= 0) break;
+    shown.push({ kind: ln.kind, text: ln.text.slice(0, budget) });
+    budget -= ln.text.length + 1;
+  }
+  const view = shown.slice(-visible);
+  ctx.fillStyle = 'rgba(232, 232, 232, 0.45)';
+  ctx.fillText('RX ' + textBytes + ' B · LINE ' + shown.length + '/' + textLines.length, x0, top);
+  view.forEach((ln, k) => {
+    const y = top + lineH * (k + 2);
+    ctx.font = font(ln.kind === 'h' ? 700 : 400);
+    ctx.fillStyle = `rgba(232, 232, 232, ${ln.kind === 'h' ? 1 : ln.kind === 'end' ? 0.4 : 0.78})`;
+    ctx.fillText(ln.text, x0, y);
+    if (k === view.length - 1 && Math.floor(now / 400) % 2) {
+      ctx.fillRect(Math.round(x0 + ctx.measureText(ln.text).width + u), y, Math.ceil(4 * u), px(7));
+    }
+  });
 }
 
 requestAnimationFrame(render);
