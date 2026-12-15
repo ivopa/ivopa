@@ -7,6 +7,7 @@
   --pb-h: 64px;
   --pb-screen: 112px;
   --sv-top: 69px; /* 20px + menu 35px + 14px */
+  --ft-h: 40px;   /* footer bar, on every page */
 }
 
 /* ---------- Full view ---------- */
@@ -22,17 +23,16 @@ body.is-article-visible #wrapper { justify-content: flex-start; padding: var(--s
 body.is-article-visible #main { width: 100%; }
 body.is-article-visible #main article {
   width: min(1080px, 100%);
-  min-height: min(calc(min(1080px, 100vw - 40px) / 1.7763), calc(100vh - var(--sv-top) - 20px));
+  min-height: min(calc(min(1080px, 100vw - 40px) / 1.7763), calc(100vh - var(--sv-top) - var(--ft-h) - 20px));
   padding: 2.25rem 2.5rem 1.5rem;
-  max-height: calc(100vh - var(--sv-top) - 20px);
+  max-height: calc(100vh - var(--sv-top) - var(--ft-h) - 20px);
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.175) transparent;
   border: solid 1px #ffffff;
   border-radius: 4px;
 }
-body.is-article-visible.has-playbar #main article { max-height: calc(100vh - var(--sv-top) - var(--pb-h) - 48px); }
-#main article .close { display: none; }
+body.is-article-visible.has-playbar #main article { max-height: calc(100vh - var(--sv-top) - var(--ft-h) - var(--pb-h) - 48px); }
 body.is-article-visible #bg:after { -webkit-filter: none; filter: none; }
 
 .station-nav {
@@ -75,7 +75,7 @@ body.is-article-visible #bg:after { -webkit-filter: none; filter: none; }
   min-width: 96px;
   padding: 0 13px 0 16px;
   text-align: center;
-  font-size: 10px;
+  font-size: max(11px, 10px);
   letter-spacing: 1px;
   white-space: nowrap;
   border-bottom: 0;
@@ -84,12 +84,12 @@ body.is-article-visible #bg:after { -webkit-filter: none; filter: none; }
 .station-nav a[aria-current="page"] { background-color: rgba(255, 255, 255, 0.175); }
 
 #station-frame { position: fixed; z-index: 11; border: 0; background: transparent; }
-#station-frame.big, #page-frame { top: var(--sv-top); left: 0; width: 100%; height: calc(100% - var(--sv-top)); }
+#station-frame.big, #page-frame { top: var(--sv-top); left: 0; width: 100%; height: calc(100% - var(--sv-top) - var(--ft-h)); }
 #page-frame { position: fixed; z-index: 11; border: 0; background: transparent; }
-body.has-playbar #page-frame { height: calc(100% - var(--sv-top) - var(--pb-h) - 28px); }
+body.has-playbar #page-frame { height: calc(100% - var(--sv-top) - var(--ft-h) - var(--pb-h) - 28px); }
 #station-frame.mini {
   z-index: 13;
-  bottom: 17px;
+  bottom: calc(var(--ft-h) + 13px);
   left: calc((100% - var(--pb-w)) / 2 + 1px);
   width: var(--pb-screen);
   height: calc(var(--pb-h) - 2px);
@@ -102,7 +102,7 @@ body.has-playbar #page-frame { height: calc(100% - var(--sv-top) - var(--pb-h) -
 #playbar {
   position: fixed;
   z-index: 12;
-  bottom: 16px;
+  bottom: calc(var(--ft-h) + 12px);
   left: calc((100% - var(--pb-w)) / 2);
   width: var(--pb-w);
   height: var(--pb-h);
@@ -115,17 +115,17 @@ body.has-playbar #page-frame { height: calc(100% - var(--sv-top) - var(--pb-h) -
   border-radius: 4px;
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
-  font-size: 11px;
+  font-size: max(11px, 11px);
   line-height: 1.5;
 }
 #playbar[hidden] { display: none; }
-body.has-playbar #wrapper { padding-bottom: calc(var(--pb-h) + 48px); }
+body.has-playbar #wrapper { padding-bottom: calc(var(--ft-h) + var(--pb-h) + 48px); }
 
 #playbar button {
   appearance: none;
   -webkit-appearance: none;
   font-family: inherit;
-  font-weight: 300;
+  font-weight: 500;
   color: #ffffff;
   background: transparent;
   box-shadow: none;
@@ -147,14 +147,14 @@ body.has-playbar #wrapper { padding-bottom: calc(var(--pb-h) + 48px); }
 }
 .pb-info { flex: 1; min-width: 0; }
 #pb-station { font-weight: 600; letter-spacing: 1px; }
-#pb-title { color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#pb-title { color: rgba(255, 255, 255, 0.8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pb-btns { display: flex; flex: none; border: solid 1px #ffffff; border-radius: 4px; overflow: hidden; }
 #playbar .pb-btns button {
   height: 30px;
   line-height: 30px;
   min-width: 0;
   padding: 0 10px 0 12px;
-  font-size: 10px;
+  font-size: max(11px, 10px);
   letter-spacing: 1px;
   border-left: solid 1px #ffffff;
 }
@@ -164,7 +164,7 @@ body.has-playbar #wrapper { padding-bottom: calc(var(--pb-h) + 48px); }
 #playbar .pb-btns button:disabled { opacity: 0.4; cursor: default; background: transparent; }
 
 /* Live station: a dot after its menu entries */
-a.station-link.is-on:after, .station-nav a.is-on:after { content: " \25CF"; font-size: 0.7em; opacity: 0.6; }
+a.station-link.is-on:after, .station-nav a.is-on:after { content: " \25CF"; font-size: max(11px, 0.7em); opacity: 0.6; }
 
 /* ---------- Narrow screens ---------- */
 
@@ -172,7 +172,7 @@ a.station-link.is-on:after, .station-nav a.is-on:after { content: " \25CF"; font
   :root { --sv-top: 51px; }
   .station-nav { top: 8px; padding: 0 8px; gap: 8px; }
   .station-nav ul { flex: 1; }
-  .station-nav li a { min-width: 0; padding: 0 3px; font-size: 9px; letter-spacing: 0.6px; }
+  .station-nav li a { min-width: 0; padding: 0 3px; font-size: max(11px, 9px); letter-spacing: 0.6px; }
   body.is-article-visible #wrapper { padding: var(--sv-top) 0 0; }
   body.is-article-visible #main article { min-height: calc(100vh - var(--sv-top)); max-height: none; overflow: visible; border-width: 1px 0 0; border-radius: 0; padding: 1.75rem 1.5rem 1rem; }
 }
@@ -182,3 +182,111 @@ a.station-link.is-on:after, .station-nav a.is-on:after { content: " \25CF"; font
   #pb-station { display: none; }
   #playbar .pb-btns button { padding: 0 7px 0 8px; }
 }
+
+/* Credits under the contact links: small and quiet */
+#contact .credits { margin-top: 2.5rem; font-size: max(11px, 0.55rem); line-height: 1.7; letter-spacing: 0.04rem; opacity: 0.65; }
+#contact .credits a { border-bottom: 0; }
+#contact .credits a:hover { opacity: 1; text-decoration: underline; }
+
+/* Section labels (news, works): one size for the whole list block */
+#main article .list-label { font-size: max(11px, 0.7rem); font-weight: 600; letter-spacing: 0.15rem; margin: 2rem 0 0.6rem; text-transform: uppercase; opacity: 0.85; }
+
+#main article ul li, #main article ul li a { font-size: max(11px, 0.8rem); line-height: 1.7; }
+#main article p { font-size: max(11px, 0.8rem); }
+
+/* Keyboard focus: always visible (WCAG 2.4.7) */
+a:focus-visible, button:focus-visible { outline: 2px solid #ffffff; outline-offset: 3px; }
+#main article p.aside-note { font-style: italic; font-size: max(11px, 0.7rem); opacity: 0.85; }
+
+/* Site name: a real <h1>, same look as the template's header line */
+#header .site-title { font-size: inherit; font-weight: inherit; letter-spacing: inherit; line-height: inherit; margin: 0; text-transform: inherit; }
+/* News block inside works */
+#main article .list-title { font-size: 0.9rem; letter-spacing: 0.2rem; margin: 2.5rem 0 0.6rem; }
+#main article h4.list-label { margin-top: 1.2rem; }
+/* Links in the lists: ready to open as hover posts later (one consistent, visible style) */
+#main article ul li a { border-bottom: dotted 1px rgba(255, 255, 255, 0.6); }
+#main article ul li a:hover, #main article ul li a:focus-visible { border-bottom-style: solid; border-bottom-color: #fff; }
+
+/* Close button (Dimension's, restored): top-right of every section, goes back home */
+#main article .close {
+  appearance: none; -webkit-appearance: none; background: none; box-shadow: none; border: 0; border-radius: 0;
+  padding: 0; line-height: normal; min-width: 0; color: transparent; letter-spacing: 0;
+}
+#main article .close:focus-visible { outline: none; }
+#main article .close:focus-visible:before { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Icons: Font Awesome 5 Brands only (the two glyphs used), via the template's .icon classes */
+@font-face { font-family: "Font Awesome 5 Brands"; font-style: normal; font-weight: 400; font-display: block;
+  src: url(webfonts/fa-brands-400.woff2) format("woff2"), url(webfonts/fa-brands-400.woff) format("woff"); }
+.icon.fa-instagram:before { content: "\f16d"; }
+.icon.fa-mastodon:before { content: "\f4f6"; }
+ul.social-links a.icon { font-size: 1.1rem; color: rgba(255, 255, 255, 0.85); }
+ul.social-links a.icon:hover, ul.social-links a.icon:focus-visible { color: #fff; }
+ul.social-links a, ul.social-links a.icon { border-bottom: 0 !important; color: rgba(255, 255, 255, 0.85); }
+#main article ul.social-links a.icon { font-size: 1.4rem; line-height: 1; }
+
+/* Every section starts right under the menu (contact was centred vertically) */
+body.is-article-visible #main { justify-content: flex-start; align-items: center; }
+
+/* ---------- Footer bar: on every page ---------- */
+#wrapper { padding-bottom: calc(var(--ft-h) + 2rem); }
+/* No frame: the footer shows when the pointer reaches the bottom of the page (or a link in it gets focus);
+   on touch screens, which have no hover, it is always shown */
+#footer.site-footer .copyright { margin: 0; font-size: max(11px, 0.6rem); letter-spacing: 0.2rem; white-space: nowrap; }
+.footer-links { display: flex; align-items: center; gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.footer-links li { padding: 0; }
+.footer-links a { border-bottom: 0 !important; color: #fff; line-height: 1; }
+.footer-links a.icon { font-size: 1.1rem; }
+.footer-links .social-text { border: 1px solid currentColor; border-radius: 4px; padding: 0.15rem 0.4rem 0.15rem 0.55rem; font-size: max(11px, 0.6rem); letter-spacing: 0.2rem; }
+@media (max-width: 520px) { #footer.site-footer { gap: 0.6rem; padding: 0 8px; } #footer.site-footer .copyright { letter-spacing: 0; } .footer-links { gap: 0.6rem; } .footer-links .social-text { letter-spacing: 0.05rem; } }
+
+/* White buttons: black, bold text */
+.button.primary, input[type="submit"].primary { color: #000 !important; font-weight: 600; }
+#footer.site-footer .copyright, .footer-links a { display: inline-flex; align-items: center; line-height: 1; }
+.footer-links .social-text { padding: 0.3rem 0.4rem 0.3rem 0.55rem; }
+/* The browser jumps to #works / #contact on load: land with the section right under the menu */
+#main > article { scroll-margin-top: var(--sv-top); }
+#main article section, #main article h4 { scroll-margin-top: calc(var(--sv-top) + 8px); }
+
+/* Home: the footer left the wrapper, so centre the title + menu again (it was pushed to the bottom) */
+body:not(.is-article-visible) #wrapper { justify-content: center; }
+
+/* ---------- Footer: a small spinning dotted cube, 20px above the bottom; hover / focus / tap shows the links + credits ---------- */
+#footer.site-footer {
+  position: fixed; left: 50%; bottom: 20px; z-index: 14; transform: translateX(-50%) !important;
+  display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 0; height: auto;
+  background: none; border: 0; opacity: 1 !important; filter: none !important; -webkit-filter: none !important;
+  width: max-content; max-width: calc(100vw - 24px);
+}
+#footer .footer-panel {
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  max-width: min(720px, calc(100vw - 24px)); padding: 12px 16px; border-radius: 4px;
+  background: rgba(19, 21, 25, 0.94);
+  opacity: 0; visibility: hidden; transform: translateY(6px);
+  transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out, visibility 0s 0.25s;
+}
+#footer:hover .footer-panel, #footer:focus-within .footer-panel, #footer.open .footer-panel {
+  opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out;
+}
+#footer .footer-panel > p.copyright, #footer .footer-panel ul { margin: 0; }
+#footer.site-footer .copyright, #footer .footer-links .social-text { letter-spacing: normal !important; }
+#footer .credits { margin: 0; font-size: max(11px, 0.55rem); line-height: 1.6; letter-spacing: normal; text-align: center; color: rgba(255, 255, 255, 0.8); }
+#footer .credits a { border-bottom: dotted 1px rgba(255, 255, 255, 0.5); color: inherit; }
+#footer .credits a:hover, #footer .credits a:focus-visible { border-bottom-style: solid; }
+
+.footer-glyph {
+  appearance: none; -webkit-appearance: none; background: none !important; box-shadow: none !important; border: 0;
+  width: 28px; height: 28px !important; min-width: 0; padding: 0 !important; margin: 0; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; perspective: 120px; line-height: 1;
+}
+.footer-glyph .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.footer-glyph:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.footer-glyph .cube line { stroke: rgba(255, 255, 255, 0.8); stroke-width: 1; stroke-dasharray: 1 2; stroke-linecap: round; }
+.footer-glyph:hover .cube line, #footer.open .cube line { stroke: #fff; }
+/* subvert keeps its full outline (the links' "no underline" rule removed its bottom edge) */
+#footer .footer-links a.social-text { border: 1px solid currentColor !important; }
+/* order in the panel: social links, then the copyright, then the credits */
+#footer .footer-panel .footer-links { order: 1; }
+#footer .footer-panel > p.copyright { order: 2; }
+#footer .footer-panel .credits { order: 3; }
+#main article ul.social-links a.social-text { border: 1px solid currentColor !important; color: #fff; }

@@ -77,6 +77,7 @@ const activeEl = () => decks[active].el;
 
 function toggleSidebar() {
   sidebar.classList.toggle('collapsed');
+  toggleSidebarBtn.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
   toggleSidebarBtn.textContent = sidebar.classList.contains('collapsed') ? 'SHOW INFO' : 'HIDE INFO';
 }
 toggleSidebarBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSidebar(); });
@@ -1096,6 +1097,8 @@ function toggleExplain() {
     showToast('VIS ' + (visMode + 1) + '/' + VIS_NAMES.length + ' · ' + VIS_NAMES[visMode]);
   }
   glitch = Math.max(glitch, 0.8);
+  explainBtn.classList.toggle('on', visMode === 7);
+  explainBtn.setAttribute('aria-pressed', String(visMode === 7));
 }
 explainBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleExplain(); });
 
@@ -1107,7 +1110,12 @@ document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click',
 
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button, a, input, select, textarea')) return; // let focused controls work
   if (e.code === 'KeyT') { location.href = 'tv.html'; return; }
+  // These work before power-on too (and when the share cannot be reached)
+  if (e.code === 'KeyF') { e.preventDefault(); toggleFullscreen(); return; }
+  if (e.code === 'KeyI') { e.preventDefault(); toggleSidebar(); return; }
+  if (e.code === 'KeyA') { e.preventDefault(); toggleExplain(); return; }
   if (startScreen.style.display !== 'none') return;
   const el = activeEl();
   switch (e.code) {
@@ -1156,6 +1164,8 @@ let glitch = 0;
 let bassAvg = 0;
 let lastBeat = 0;
 let lastInvert = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)'); // no inverted flashes when motion is reduced
+
 let lastFrameAt = 0;
 
 // Pre-rendered grain tile, drawn with a random offset each frame
@@ -2185,6 +2195,7 @@ function drawFrame(now) {
   }
   drawOsd(now);
   explainBtn.classList.toggle('on', visMode === 7);
+  explainBtn.setAttribute('aria-pressed', String(visMode === 7));
 
   // Output: copy scene with horizontal slice displacement
   ctx.globalCompositeOperation = 'source-over';
@@ -2209,7 +2220,7 @@ function drawFrame(now) {
   }
 
   // Rare inverted band on the strongest hits
-  if (glitch > 0.8 && now - lastInvert > 1800 && Math.random() < 0.35) {
+  if (!reduceMotion.matches && glitch > 0.8 && now - lastInvert > 1800 && Math.random() < 0.35) {
     lastInvert = now;
     const y = Math.floor(Math.random() * H * 0.8);
     ctx.globalCompositeOperation = 'difference';

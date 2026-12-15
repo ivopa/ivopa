@@ -70,6 +70,7 @@ const activeEl = () => decks[active].el;
 
 function toggleSidebar() {
   sidebar.classList.toggle('collapsed');
+  toggleSidebarBtn.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
   toggleSidebarBtn.textContent = sidebar.classList.contains('collapsed') ? 'SHOW INFO' : 'HIDE INFO';
 }
 toggleSidebarBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleSidebar(); });
@@ -394,9 +395,9 @@ function makeDeck() {
     tuning = false;
     consecutiveErrors = 0;
     if (deck.shownAt === null) showDeck(deck, deck.showMs / 1000);
-    pauseBtn.textContent = 'pause';
+    pauseBtn.textContent = '||';
   });
-  el.addEventListener('pause', () => { if (deck === decks[active]) pauseBtn.textContent = 'play'; });
+  el.addEventListener('pause', () => { if (deck === decks[active]) pauseBtn.textContent = '>'; });
   el.addEventListener('loadedmetadata', () => {
     if (deck.idx >= 0) learnDuration(playlist[deck.idx], el.duration);
     if (deck === decks[active]) updateSpecsDisplay();
@@ -762,6 +763,7 @@ function toggleExplain() {
   explainOn = !explainOn;
   if (explainOn) { textTyped = 0; textHoldUntil = 0; }
   explainBtn.classList.toggle('on', explainOn);
+  explainBtn.setAttribute('aria-pressed', String(explainOn));
   glitch = Math.max(glitch, 0.8);
   showToast(explainOn ? 'ABOUT' : 'PICTURE');
 }
@@ -778,7 +780,12 @@ muteBtn.addEventListener('click', toggleMute);
 
 window.addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button, a, input, select, textarea')) return; // let focused controls work
   if (e.code === 'KeyT') { location.href = 'radio.html'; return; }
+  // These work before power-on too (and when the share cannot be reached)
+  if (e.code === 'KeyF') { e.preventDefault(); toggleFullscreen(); return; }
+  if (e.code === 'KeyI') { e.preventDefault(); toggleSidebar(); return; }
+  if (e.code === 'KeyA') { e.preventDefault(); toggleExplain(); return; }
   if (startScreen.style.display !== 'none') return;
   const el = activeEl();
   switch (e.code) {
@@ -814,6 +821,8 @@ let glitch = 0;
 let bassAvg = 0;
 let lastBeat = 0;
 let lastInvert = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)'); // no inverted flashes when motion is reduced
+
 let lastFrameAt = 0;
 
 const grain = document.createElement('canvas');
@@ -1113,7 +1122,7 @@ function drawFrame(now) {
     ctx.globalAlpha = 1;
   }
 
-  if (glitch > 0.8 && now - lastInvert > 1800 && Math.random() < 0.35) {
+  if (!reduceMotion.matches && glitch > 0.8 && now - lastInvert > 1800 && Math.random() < 0.35) {
     lastInvert = now;
     const y = Math.floor(Math.random() * H * 0.8);
     const h = Math.round(u * (6 + Math.random() * 30));

@@ -1,0 +1,117 @@
+# [indistinct voices over PA]
+
+> archive note : source known
+
+this repository holds the website of **[indistinct voices over PA]** (ivopa),
+an audiovisual project working with the rhythmic structures of north african
+traditional instruments, gradual sonic textures, generative visuals and
+low-tech constructions — and with the acoustics of places under threat of
+alteration or destruction.
+
+it is kept here for archival purposes. the project is private; the site is
+public, the repository is a record. if you found it, you are welcome to look
+around.
+
+---
+
+## what the site is
+
+a small, dark, monospace place. one page, a few rooms:
+
+```
+about      bio, epk, news, works, contact
+radio      ivopa_radio : a continuous audio stream with live visualizers
+tv         ivopa_tv    : a continuous video stream, crossfaded, with a glitch layer
+gallery    ivopa_gallery : photographs, with depth and parallax treatments
+```
+
+radio and tv run in a persistent frame: reading the about section never
+interrupts the stream, which docks into a small play bar. the credits sit
+behind a dotted cube at the bottom of every page.
+
+## how it is made
+
+**self-hosted first.** the music, videos, photographs and the texts behind
+the "about" buttons are not uploaded to a platform. they live on a personal
+[nextcloud](https://nextcloud.com) instance and are read directly by the
+browser, through public shares (webdav). adding a track, a video or a photo
+to a folder is enough to put it on air. nothing is tracked, nothing is sold,
+there is no analytics.
+
+**minimal by intent.** plain html, css and javascript. no framework, no
+build step, no bundler. the visuals are drawn by hand on canvas and webgl.
+one typeface. black, white, thin rules, 4px corners.
+
+**in the browser, on the visitor's machine.**
+- radio: loudness normalisation, spectrum, bpm and a set of monochrome
+  visualizers (ridges, spectrograph, flow field, goniometer, departures,
+  data log, depth field, transmission), drawn from the live signal.
+- tv: two decks crossfading, loudness matching, low-resolution mode,
+  glitch slices driven by the soundtrack.
+- gallery: depth maps estimated locally with a small open model, stored in
+  the browser so a photo is only measured once; a depth view and an
+  auto-parallax view are built on them.
+- the "about" texts (`radio.md`, `tv.md`) are received like a teleprinter.
+
+**accessible where it can be.** keyboard shortcuts for everything, visible
+focus, labelled controls, large touch targets on phones, no text under 11px,
+and no inverted flashes or motion for visitors who ask their system for
+reduced motion.
+
+## layout of the repository
+
+```
+v2/                  the current site
+  index.html         home, about, menus, play bar, footer
+  radio.html         ivopa_radio
+  tv.html            ivopa_tv
+  gallery.html       ivopa_gallery
+  ir.html            ivopa_ir, an impulse-response study (not linked from the menu)
+  script/            one script per page, plus the shell that keeps stations alive
+  style/             main.css (template), shell.css (page), style.css (stations)
+  images/            the few images the page itself uses
+index.html, assets/  the previous version of the site, kept as it was
+```
+
+## running it
+
+it is a static site: any web server will do.
+
+```
+cd v2
+python3 -m http.server
+```
+
+one constraint: the nextcloud server only answers pages served from its own
+domain. elsewhere (a local server, github pages) the pages load but the
+stations stay on "press to power on" and the gallery cannot list its photos,
+unless the server is set to allow that origin. this is a feature of keeping
+the media at home, not a bug.
+
+## credits
+
+- design based on [Dimension](https://html5up.net/dimension) by HTML5 UP — CC BY 3.0
+- type: [Source Code Pro](https://fonts.google.com/specimen/Source+Code+Pro) by Paul D. Hunt / Adobe — SIL OFL 1.1
+- icons: [Font Awesome Free](https://fontawesome.com) (brands) — CC BY 4.0 / SIL OFL 1.1
+- gallery depth: [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) — Apache-2.0,
+  run with [Transformers.js](https://github.com/huggingface/transformers.js) — Apache-2.0,
+  and [ONNX Runtime Web](https://onnxruntime.ai) — MIT
+- files served by [Nextcloud](https://nextcloud.com) — AGPL-3.0, self-hosted
+- photograph (news): ivopa @ patchlab 2026 — Kachna Baraniewicz
+
+## rights
+
+the template-derived styles follow their licence (CC BY 3.0) and the
+third-party pieces above follow theirs.
+
+everything else — music, video, photographs, texts, visual systems and the
+code written for this site — is © [indistinct voices over PA], all rights
+reserved. ask before reusing.
+
+contact: through the site.
+
+---
+
+```
+[أصوات غير واضحة عبر مكبرات الصوت]
+```

@@ -95,7 +95,7 @@ video {
     margin: 0;
     padding: 0;
     border: 0;
-    font-size: 100%;
+    font-size: max(11px, 100%);
     font: inherit;
     vertical-align: baseline;
 }
@@ -208,24 +208,24 @@ body.is-preload *:after {
 /* Type */
 
 html {
-    font-size: 16pt;
+    font-size: max(11px, 16pt);
 }
 
 @media screen and (max-width: 1680px) {
     html {
-        font-size: 12pt;
+        font-size: max(11px, 12pt);
     }
 }
 
 @media screen and (max-width: 736px) {
     html {
-        font-size: 11pt;
+        font-size: max(11px, 11pt);
     }
 }
 
 @media screen and (max-width: 360px) {
     html {
-        font-size: 10pt;
+        font-size: max(11px, 10pt);
     }
 }
 
@@ -236,7 +236,7 @@ textarea {
     color: #ffffff;
     font-family: "Source Code Pro", sans-serif;
     font-weight: 300;
-    font-size: 1rem;
+    font-size: max(11px, 1rem);
     line-height: 1.65;
 }
 
@@ -321,53 +321,53 @@ h6.major {
 }
 
 h1 {
-    font-size: 2.25rem;
+    font-size: max(11px, 2.25rem);
     line-height: 1.3;
     letter-spacing: 0.5rem;
 }
 
 h2 {
-    font-size: 1.5rem;
+    font-size: max(11px, 1.5rem);
     line-height: 1.4;
     letter-spacing: 0.5rem;
 }
 
 h3 {
-    font-size: 1rem;
+    font-size: max(11px, 1rem);
 }
 
 h4 {
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
 }
 
 h5 {
-    font-size: 0.7rem;
+    font-size: max(11px, 0.7rem);
 }
 
 h6 {
-    font-size: 0.6rem;
+    font-size: max(11px, 0.6rem);
 }
 
 @media screen and (max-width: 736px) {
     h1 {
-        font-size: 1.75rem;
+        font-size: max(11px, 1.75rem);
         line-height: 1.4;
     }
 
     h2 {
-        font-size: 1.25em;
+        font-size: max(11px, 1.25em);
         line-height: 1.5;
     }
 }
 
 sub {
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     position: relative;
     top: 0.5rem;
 }
 
 sup {
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     position: relative;
     top: -0.5rem;
 }
@@ -383,7 +383,7 @@ code {
     background: rgba(255, 255, 255, 0.075);
     border-radius: 4px;
     font-family: "Courier New", monospace;
-    font-size: 0.9rem;
+    font-size: max(11px, 0.9rem);
     margin: 0 0.25rem;
     padding: 0.25rem 0.65rem;
 }
@@ -391,7 +391,7 @@ code {
 pre {
     -webkit-overflow-scrolling: touch;
     font-family: "Courier New", monospace;
-    font-size: 0.9rem;
+    font-size: max(11px, 0.9rem);
     margin: 0 0 2rem 0;
 }
 
@@ -495,7 +495,7 @@ form > .fields > .field.quarter {
 label {
     color: #ffffff;
     display: block;
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     font-weight: 300;
     letter-spacing: 0.2rem;
     line-height: 1.5;
@@ -618,7 +618,7 @@ input[type="radio"] + label {
     color: #ffffff;
     cursor: pointer;
     display: inline-block;
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     font-weight: 300;
     margin: 0 0 0.5rem 0;
     padding-left: 2.65rem;
@@ -852,7 +852,7 @@ input[type="radio"] + label:before {
 }
 .image.main img:hover {
     width: 100%;
-    filter: grayscale(100%) blur(1px) opacity(90%);
+    filter: grayscale(0) blur(0) opacity(100%);
     -webkit-filter: grayscale(0) blur(0) opacity(100%);
     transition: all 0.5s ease;
 }
@@ -1103,7 +1103,7 @@ table td {
 
 table th {
     color: #ffffff;
-    font-size: 0.9em;
+    font-size: max(11px, 0.9em);
     font-weight: 600;
     padding: 0 0.75em 0.75em 0.75em;
     text-align: left;
@@ -1173,7 +1173,7 @@ button,
     color: #ffffff !important;
     cursor: pointer;
     display: inline-block;
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     font-weight: 300;
     height: 2.75rem;
     letter-spacing: 0.2rem;
@@ -1223,7 +1223,7 @@ input[type="reset"].small,
 input[type="button"].small,
 button.small,
 .button.small {
-    font-size: 0.6rem;
+    font-size: max(11px, 0.6rem);
     height: 2.0625rem;
     line-height: 2.0625rem;
 }
@@ -1491,7 +1491,7 @@ body.is-preload #bg:before {
 }
 
 #header .logo .icon:before {
-    font-size: 2rem;
+    font-size: max(11px, 2rem);
 }
 
 #header .content {
@@ -1535,7 +1535,7 @@ body.is-preload #bg:before {
 #header .content p {
     /* text-transform: uppercase; */
     letter-spacing: 0.2rem;
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     line-height: 2;
 }
 
@@ -1568,7 +1568,7 @@ body.is-preload #bg:before {
     padding: 0 1.25rem 0 1.45rem;
     /* text-transform: uppercase; */
     letter-spacing: 0.2rem;
-    font-size: 0.8rem;
+    font-size: max(11px, 0.8rem);
     border-bottom: 0;
 }
 
@@ -1648,7 +1648,7 @@ body.is-preload #header .content .inner {
     }
 
     #header .logo .icon:before {
-        font-size: 1.75rem;
+        font-size: max(11px, 1.75rem);
     }
 
     #header .content .inner {
@@ -1852,7 +1852,7 @@ body.is-preload #header .content .inner {
 
 #footer .copyright {
     letter-spacing: 0.2rem;
-    font-size: 0.6rem;
+    font-size: max(11px, 0.6rem);
     opacity: 0.75;
     margin-bottom: 0;
     /* text-transform: uppercase; */
@@ -1922,7 +1922,7 @@ ul.social-links a {
 ul.social-links a:hover { color: #ffffff; }
 ul.social-links svg { width: 1.1rem; height: 1.1rem; }
 ul.social-links .social-text {
-    font-size: 0.6rem;
+    font-size: max(11px, 0.6rem);
     letter-spacing: 0.2rem;
     border: solid 1px currentColor;
     border-radius: 4px;

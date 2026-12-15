@@ -320,6 +320,19 @@ void main() {
   o = vec4(vec3(dep(s)), 1.);
 }`;
 
+// Auto-parallax: the colour photo, each pixel pushed by its depth as a virtual camera drifts
+// (uCam). Slightly zoomed in so the edges never show. Before the estimate arrives: the flat photo.
+const PARALLAX_FS = COMMON + `
+uniform vec2 uCam;
+vec3 par(sampler2D P, sampler2D D, float ia, float w, vec2 s) {
+  vec2 u = fit((s - .5) * .92 + .5, ia), q = u;
+  for (int i = 0; i < 6; i++) q = u - uCam * (tex(D, q).r - .5) * w;
+  return tex(P, q).rgb * inb(q);
+}
+void main() {
+  o = vec4(mix(par(uA, uDA, uAa, uWA, vS), par(uB, uDB, uBa, uWB, vS), uMix), 1.);
+}`;
+
 // Last pass, on every treatment: the tv's change of channel (crossfade + glitch slices, ghost,
 // inverted band, grain) and its "tuning" static while the next photo loads. At rest: untouched.
 const POST_FS = `#version 300 es
@@ -340,7 +353,7 @@ void main() {
   o = vec4(c, 1.);
 }`;
 
-const MODES = ['photo', 'depth'];
+const MODES = ['photo', 'depth', 'parallax'];
 const usesDepth = m => MODES[m] !== 'photo';
 
 function program(vs, fs) {
@@ -380,7 +393,7 @@ let P = {}, blank = null, quadVao = null, targets = null;
 
 function initGL() {
   P = {
-    photo: program(QUAD_VS, PHOTO_FS), depth: program(QUAD_VS, DEPTH_FS), post: program(QUAD_VS, POST_FS)
+    photo: program(QUAD_VS, PHOTO_FS), depth: program(QUAD_VS, DEPTH_FS), parallax: program(QUAD_VS, PARALLAX_FS), post: program(QUAD_VS, POST_FS)
   };
   blank = makeTexture(new Uint8Array([0]), true, 1, 1);
 
@@ -425,6 +438,7 @@ function bindCommon(prog, a, b, m) {
   });
   if (L.uRes) gl.uniform2f(L.uRes, canvas.width, canvas.height);
   if (L.uM) gl.uniform2f(L.uM, mouse.x, mouse.y);
+  if (L.uCam) gl.uniform2f(L.uCam, cam.x, cam.y);
   if (L.uMix) gl.uniform1f(L.uMix, m);
   if (L.uAa) gl.uniform1f(L.uAa, a.w / a.h);
   if (L.uBa) gl.uniform1f(L.uBa, b.w / b.h);
@@ -444,7 +458,7 @@ function draw(a, b, m) {
   const W = canvas.width, H = canvas.height;
   gl.viewport(0, 0, W, H);
 
-  bindCommon(MODES[mode] === 'depth' ? P.depth : P.photo, a, b, m);
+  bindCommon(P[MODES[mode]], a, b, m);
   quad(targets.scene.fb);
 
   // Change of channel, like the tv: random slices for this frame
@@ -465,7 +479,7 @@ function draw(a, b, m) {
   gl.uniform1f(L.uG, glitch);
   gl.uniform2f(L.uSeed, Math.random() * 512, Math.random() * 512);
   let inv = [0, 0];
-  if (glitch > 0.8 && performance.now() - lastInvert > 1800 && Math.random() < 0.35) {
+  if (!reduceMotion.matches && glitch > 0.8 && performance.now() - lastInvert > 1800 && Math.random() < 0.35) {
     lastInvert = performance.now();
     const hh = (6 + Math.random() * 30) / 270;
     inv = [1 - Math.random() * 0.8 - hh / 2, hh / 2];
@@ -507,10 +521,39 @@ async function createDepthPipe() {
   return lib.pipeline('depth-estimation', DEPTH_MODEL, { dtype: 'q8', progress_callback });
 }
 
+/* Estimated depth maps are kept in IndexedDB, keyed by the file and its size / date,
+   so a photo is only estimated once per browser (a changed file is estimated again). */
+const depthStore = (() => {
+  let db = null;
+  const open = () => db || (db = new Promise((ok, ko) => {
+    const r = indexedDB.open('ivopa-gallery-depth', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('maps');
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => ko(r.error);
+  }));
+  const run = (rw, fn) => open().then(d => new Promise((ok, ko) => {
+    const req = fn(d.transaction('maps', rw).objectStore('maps'));
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => ko(req.error);
+  }));
+  const key = f => f.url + '|' + f.size + '|' + f.modified + '|' + DEPTH_MODEL;
+  return {
+    get: f => run('readonly', st => st.get(key(f))).catch(() => null),
+    put: (f, v) => run('readwrite', st => st.put(v, key(f))).catch(() => {})
+  };
+})();
+
 function estimateDepth(p) {
   if (p.depthTex || p.depthJob || depthFailed || !p.small) return p.depthJob;
   p.depthJob = depthQueue = depthQueue.then(async () => {
     if (p.gone) return;
+    const saved = await depthStore.get(p.file);
+    if (p.gone || p.depthTex) return;
+    if (saved) {
+      p.depthTex = makeTexture(saved.data, true, saved.w, saved.h);
+      p.depthAt = clock;
+      return;
+    }
     if (!depthPipe) { depthLabel(' 0%'); depthPipe = createDepthPipe(); }
     const pipe = await depthPipe;
     depthLabel(' ...');
@@ -525,6 +568,7 @@ function estimateDepth(p) {
     const data = ch === 1 ? Uint8Array.from(depth.data) : Uint8Array.from({ length: n }, (_, i) => depth.data[i * ch]);
     p.depthTex = makeTexture(data, true, depth.width, depth.height);
     p.depthAt = clock;
+    depthStore.put(p.file, { w: depth.width, h: depth.height, data });
     depthLabel('');
   }).catch(e => {
     console.warn('[gallery] depth estimation failed', e);
@@ -538,6 +582,8 @@ function estimateDepth(p) {
 
 let files = [], index = 0, paused = false, clock = 0, mode = 0;
 let glitch = 0, tuning = false, lastInvert = 0;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)'); // no inverted flashes when motion is reduced
+
 const cache = new Map();                 // index -> Promise<photo>
 let from = null, to = null, fadeStart = 0, fadeLen = FADE_S, lastSwitch = 0;
 
@@ -680,6 +726,8 @@ function setMode(m) {
 /* ---------- Mouse: the depth focal point / the camera (smoothed, drifts gently when idle) ---------- */
 
 const mouse = { x: 0.5, y: 0.5 }, target = { x: 0.5, y: 0.5 };
+// Parallax camera: a slow figure-of-eight drift, nudged by the mouse; still when motion is reduced
+const cam = { x: 0, y: 0 };
 let lastMove = -1e9;
 wrapper.addEventListener('pointermove', e => {
   const r = canvas.getBoundingClientRect();
@@ -706,6 +754,9 @@ function frame(now) {
   const k = now - lastMove > 5000 ? 0.02 : 0.1;
   mouse.x += (target.x - mouse.x) * k;
   mouse.y += (target.y - mouse.y) * k;
+  const amp = reduceMotion.matches ? 0 : 0.05;
+  cam.x = amp * (0.7 * Math.sin(clock * 0.31) + 0.6 * (mouse.x - 0.5));
+  cam.y = amp * (0.5 * Math.sin(clock * 0.62 + 1) + 0.6 * (mouse.y - 0.5));
   if (!to) return;
   const t = Math.min(1, (clock - fadeStart) / fadeLen);
   // A photo at rest is drawn once; transitions and the depth treatments redraw every frame
@@ -718,11 +769,12 @@ function frame(now) {
 
 function togglePause() {
   paused = !paused;
-  pauseBtn.textContent = paused ? 'play' : 'pause';
+  pauseBtn.textContent = paused ? '>' : '||';
   lastSwitch = performance.now();
 }
 function toggleSidebar() {
   sidebar.classList.toggle('collapsed');
+  toggleBtn.setAttribute('aria-expanded', String(!sidebar.classList.contains('collapsed')));
   toggleBtn.textContent = sidebar.classList.contains('collapsed') ? 'show info' : 'hide info';
 }
 function toggleFullscreen() {
@@ -736,14 +788,22 @@ pauseBtn.addEventListener('click', togglePause);
 randomBtn.addEventListener('click', randomPhoto);
 for (const b of modeBtns) b.addEventListener('click', () => setMode(+b.dataset.mode));
 toggleBtn.addEventListener('click', e => { e.stopPropagation(); toggleSidebar(); });
-wrapper.addEventListener('dblclick', toggleFullscreen);
+// Tap / click on the photo: the next one. A double click still goes fullscreen.
+let tapTimer = 0;
+wrapper.addEventListener('click', e => {
+  if (e.target !== canvas || !files.length) return;
+  clearTimeout(tapTimer);
+  tapTimer = setTimeout(() => go(index + 1), 260);
+});
+wrapper.addEventListener('dblclick', () => { clearTimeout(tapTimer); toggleFullscreen(); });
 
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button, a, input, select, textarea')) return; // let focused controls work
   const act = {
     ArrowRight: () => go(index + 1), Space: randomPhoto, ArrowLeft: () => go(index - 1),
     KeyP: togglePause, KeyI: toggleSidebar, KeyF: toggleFullscreen,
-    Digit1: () => setMode(0), Digit2: () => setMode(1)
+    Digit1: () => setMode(0), Digit2: () => setMode(1), Digit3: () => setMode(2)
   }[e.code];
   if (act) { e.preventDefault(); act(); }
 });

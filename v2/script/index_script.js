@@ -16,12 +16,15 @@
   const hide = el => { el.style.display = 'none'; };
 
   function route() {
-    const id = location.hash.slice(1);
+    const raw = location.hash.slice(1);
+    const inner = raw && !articles.some(a => a.id === raw) ? document.getElementById(raw) : null;
+    const host = inner && inner.closest('#main > article');  // e.g. #news, #works, #releases: inside #about
+    const id = host ? host.id : raw;
     const article = articles.find(a => a.id === id);
     const section = article || FRAMED.includes(id);
 
     body.classList.toggle('is-article-visible', !!section);
-    if (section) { hide(header); hide(footer); } else { show(header); show(footer); }
+    if (section) hide(header); else show(header); // the footer stays on every page
 
     // Swap articles: the new one fades in (opacity transition in main.css)
     for (const a of articles) if (a !== article) { a.classList.remove('active'); hide(a); }
@@ -31,6 +34,8 @@
       requestAnimationFrame(() => requestAnimationFrame(() => article.classList.add('active')));
     } else hide(main);
     window.scrollTo(0, 0);
+    if (host) requestAnimationFrame(() => inner.scrollIntoView({ block: 'start' }));
+    else { if (article) article.scrollTop = 0; requestAnimationFrame(() => window.scrollTo(0, 0)); } // undo the browser's jump to #id
 
     for (const a of document.querySelectorAll('.station-nav ul a')) {
       if (id && a.getAttribute('href') === '#' + id) a.setAttribute('aria-current', 'page');
@@ -41,11 +46,39 @@
   window.addEventListener('keyup', e => {
     if (e.key === 'Escape' && location.hash) location.hash = '';
   });
+  // Close button (one per section): back to the home screen, like Escape
+  for (const b of main.querySelectorAll('article .close')) b.addEventListener('click', () => { location.hash = ''; });
+  // Footer cube: a tap (touch screens) or Enter opens the links + credits; Escape or a tap elsewhere closes them
+  const glyph = footer.querySelector('.footer-glyph');
+  const setOpen = on => { footer.classList.toggle('open', on); glyph.setAttribute('aria-expanded', String(on)); };
+  glyph.addEventListener('click', e => { e.stopPropagation(); setOpen(!footer.classList.contains('open')); });
+  document.addEventListener('click', e => { if (!footer.contains(e.target)) setOpen(false); });
+  window.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
+  // The cube itself: 12 dotted edges, isometric tilt, turning slowly (still when motion is reduced)
+  const svg = glyph.querySelector('.cube');
+  const V = [-1, 1].flatMap(x => [-1, 1].flatMap(y => [-1, 1].map(z => [x, y, z])));
+  const E = []; V.forEach((a, i) => V.forEach((b, k) => { if (k > i && a.filter((v, n) => v !== b[n]).length === 1) E.push([i, k]); }));
+  const lines = E.map(() => svg.appendChild(document.createElementNS('http://www.w3.org/2000/svg', 'line')));
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const tilt = -0.6155; // atan(1 / sqrt 2): the isometric view
+  function spin(now) {
+    const a = Math.PI / 4 + (still.matches ? 0 : now / 1500);
+    const P = V.map(([x, y, z]) => {
+      const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = -x * Math.sin(a) + z * Math.cos(a);
+      return [x1 * 6.5, (y * Math.cos(tilt) - z1 * Math.sin(tilt)) * 6.5];
+    });
+    E.forEach(([i, k], n) => { const l = lines[n]; l.setAttribute('x1', P[i][0]); l.setAttribute('y1', P[i][1]); l.setAttribute('x2', P[k][0]); l.setAttribute('y2', P[k][1]); });
+    if (!still.matches) requestAnimationFrame(spin);
+  }
+  requestAnimationFrame(spin);
   window.addEventListener('hashchange', route);
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   hide(main);
   articles.forEach(hide);
   route();
-  window.addEventListener('load', () => setTimeout(() => body.classList.remove('is-preload'), 100));
+  window.addEventListener('load', () => {
+    setTimeout(() => body.classList.remove('is-preload'), 100);
+    if (!document.querySelector('#main > article :target')) window.scrollTo(0, 0); // the browser jumps to #works on load
+  });
 })();
