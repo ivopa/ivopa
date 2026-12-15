@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>ivopa_gallery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Code+Pro:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style/style.css?v=12">
+  <script>
+    // The gallery lives inside the home page, like the stations
+    if (window.top === window) location.replace('index.html#gallery');
+    else document.documentElement.classList.add('embed');
+  </script>
+</head>
+<body data-station="gallery">
+  <div id="gallery-container" class="station">
+    <div id="viz-wrapper" class="gallery-view">
+      <canvas id="viz"></canvas>
+      <div id="scanlines"></div>
+      <div id="vignette"></div>
+      <div id="upnext" class="gallery-upnext" aria-label="next photos" hidden></div>
+      <button id="toggle-sidebar" title="Toggle Metadata Panel [I]">hide info</button>
+      <div id="start-screen" class="gallery-status">
+        <div id="status-msg">Developing...</div>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <div id="sidebar-content">
+        <div>
+          <div class="badge-row">
+            <div class="channel-badge">ivopa_gallery</div>
+            <div class="meta-label" id="meta-count">-</div>
+          </div>
+          <div class="meta-group"><div class="meta-label">File name</div><div class="meta-value" id="meta-name">-</div></div>
+          <div class="meta-group"><div class="meta-label">Location</div><div class="meta-value" id="meta-location">-</div></div>
+          <div class="meta-group"><div class="meta-label">Date</div><div class="meta-value" id="meta-date">-</div></div>
+          <div class="meta-group"><div class="meta-label">Tags</div><div class="meta-value" id="meta-tags">-</div></div>
+          <div class="meta-group"><div class="meta-label">Type</div><div class="meta-value" id="meta-type">-</div></div>
+          <div class="meta-group"><div class="meta-label">Description</div><div class="meta-value" id="meta-description">-</div></div>
+          <div class="action-row" role="group" aria-label="treatment">
+            <button class="action-btn" data-mode="0" title="Photo [1]" aria-pressed="true">photo</button>
+            <button class="action-btn" data-mode="1" title="Depth map, focus follows the mouse [2]" aria-pressed="false">depth</button>
+          </div>
+          <div class="action-row">
+            <button class="action-btn" id="prev-btn" title="Previous [&larr;]" disabled>prev</button>
+            <button class="action-btn" id="pause-btn" title="Pause / play the slideshow [P]" disabled>pause</button>
+            <button class="action-btn" id="next-btn" title="Next [&rarr;]" disabled>next</button>
+            <button class="action-btn" id="random-btn" title="Random photo [Space]" disabled>random</button>
+          </div>
+        </div>
+        <div class="controls-guide">
+          <div><strong>[&larr;][&rarr;]</strong> Browse</div>
+          <div><strong>[P]</strong> Slideshow</div>
+          <div><strong>[F]</strong> Fullscreen</div>
+          <div><strong>[I]</strong> Panel</div>
+          <div><strong>[SPACE]</strong> Random</div>
+          <div><strong>[1][2]</strong> Treatment</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script/gallery_script.js?v=12"></script>
+</body>
+</html>

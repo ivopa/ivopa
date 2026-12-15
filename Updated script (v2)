@@ -1,4 +1,0 @@
-Updated script (v2)
-
-
-First prompt I'd feed the agent after launch: "Read AGENTS.md and tests/fixtures/shoebox.json. Implement the minimal image-source solver in src/sim that reproduces the first 6 reflection arrival times of the shoebox fixture, wire it into tools/ir_check.py's render path, run make test, then report the measured vs. theoretical arrival times." — concrete, verifiable, and it tells you within one session whether your free-tier quota and the model are going to carry this project.

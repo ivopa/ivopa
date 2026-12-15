@@ -1,0 +1,184 @@
+/* [indistinct voices over PA] - stations inside the home page.
+   ivopa_tv / ivopa_radio run in one persistent iframe: full view under a compact menu (#tv, #radio),
+   or docked in the play bar while the articles are read. Pixel sizes: main.css rescales rem. */
+
+:root {
+  --pb-w: min(560px, calc(100% - 24px));
+  --pb-h: 64px;
+  --pb-screen: 112px;
+  --sv-top: 69px; /* 20px + menu 35px + 14px */
+}
+
+/* ---------- Full view ---------- */
+
+#station-view { display: none; position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+#station-view .station-nav { pointer-events: auto; }
+body.is-article-visible #station-view, body.is-station-visible #station-view { display: block; }
+body.is-station-visible #wrapper { visibility: hidden; }
+
+/* ---------- Sections (news, works, contact): framed like the stations ---------- */
+
+body.is-article-visible #wrapper { justify-content: flex-start; padding: var(--sv-top) 20px 20px; }
+body.is-article-visible #main { width: 100%; }
+body.is-article-visible #main article {
+  width: min(1080px, 100%);
+  min-height: min(calc(min(1080px, 100vw - 40px) / 1.7763), calc(100vh - var(--sv-top) - 20px));
+  padding: 2.25rem 2.5rem 1.5rem;
+  max-height: calc(100vh - var(--sv-top) - 20px);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.175) transparent;
+  border: solid 1px #ffffff;
+  border-radius: 4px;
+}
+body.is-article-visible.has-playbar #main article { max-height: calc(100vh - var(--sv-top) - var(--pb-h) - 48px); }
+#main article .close { display: none; }
+body.is-article-visible #bg:after { -webkit-filter: none; filter: none; }
+
+.station-nav {
+  position: absolute;
+  top: 20px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  padding: 0 20px;
+}
+.station-home {
+  flex-shrink: 0;
+  width: 35px;
+  height: 35px;
+  border: solid 1px #ffffff !important;
+  border-radius: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.station-nav ul {
+  display: flex;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: solid 1px #ffffff;
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 0;
+}
+.station-nav li { padding: 0; border-left: solid 1px #ffffff; flex: 1 1 0; min-width: 0; }
+.station-nav li:first-child { border-left: 0; }
+.station-nav li a {
+  display: block;
+  height: 35px;
+  line-height: 35px;
+  min-width: 96px;
+  padding: 0 13px 0 16px;
+  text-align: center;
+  font-size: 10px;
+  letter-spacing: 1px;
+  white-space: nowrap;
+  border-bottom: 0;
+}
+.station-nav a:hover { background-color: rgba(255, 255, 255, 0.075); }
+.station-nav a[aria-current="page"] { background-color: rgba(255, 255, 255, 0.175); }
+
+#station-frame { position: fixed; z-index: 11; border: 0; background: transparent; }
+#station-frame.big, #page-frame { top: var(--sv-top); left: 0; width: 100%; height: calc(100% - var(--sv-top)); }
+#page-frame { position: fixed; z-index: 11; border: 0; background: transparent; }
+body.has-playbar #page-frame { height: calc(100% - var(--sv-top) - var(--pb-h) - 28px); }
+#station-frame.mini {
+  z-index: 13;
+  bottom: 17px;
+  left: calc((100% - var(--pb-w)) / 2 + 1px);
+  width: var(--pb-screen);
+  height: calc(var(--pb-h) - 2px);
+  border-radius: 3px 0 0 3px;
+  pointer-events: none; /* clicks go to the "open" button underneath */
+}
+
+/* ---------- Play bar ---------- */
+
+#playbar {
+  position: fixed;
+  z-index: 12;
+  bottom: 16px;
+  left: calc((100% - var(--pb-w)) / 2);
+  width: var(--pb-w);
+  height: var(--pb-h);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding-right: 10px;
+  background: rgba(27, 31, 34, 0.92);
+  border: solid 1px #ffffff;
+  border-radius: 4px;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  font-size: 11px;
+  line-height: 1.5;
+}
+#playbar[hidden] { display: none; }
+body.has-playbar #wrapper { padding-bottom: calc(var(--pb-h) + 48px); }
+
+#playbar button {
+  appearance: none;
+  -webkit-appearance: none;
+  font-family: inherit;
+  font-weight: 300;
+  color: #ffffff;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  cursor: pointer;
+  text-transform: lowercase;
+}
+#pb-screen {
+  flex: none;
+  width: var(--pb-screen);
+  height: 100% !important;
+  padding: 0 !important;
+  background: #000 !important;
+  border-right: solid 1px #ffffff !important;
+  border-radius: 3px 0 0 3px !important;
+  color: transparent !important;
+}
+.pb-info { flex: 1; min-width: 0; }
+#pb-station { font-weight: 600; letter-spacing: 1px; }
+#pb-title { color: rgba(255, 255, 255, 0.55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pb-btns { display: flex; flex: none; border: solid 1px #ffffff; border-radius: 4px; overflow: hidden; }
+#playbar .pb-btns button {
+  height: 30px;
+  line-height: 30px;
+  min-width: 0;
+  padding: 0 10px 0 12px;
+  font-size: 10px;
+  letter-spacing: 1px;
+  border-left: solid 1px #ffffff;
+}
+#playbar .pb-btns button:first-child { border-left: 0; }
+#playbar .pb-btns button:hover { background-color: rgba(255, 255, 255, 0.075); }
+#playbar .pb-btns button:active { background-color: rgba(255, 255, 255, 0.175); }
+#playbar .pb-btns button:disabled { opacity: 0.4; cursor: default; background: transparent; }
+
+/* Live station: a dot after its menu entries */
+a.station-link.is-on:after, .station-nav a.is-on:after { content: " \25CF"; font-size: 0.7em; opacity: 0.6; }
+
+/* ---------- Narrow screens ---------- */
+
+@media (max-width: 820px) {
+  :root { --sv-top: 51px; }
+  .station-nav { top: 8px; padding: 0 8px; gap: 8px; }
+  .station-nav ul { flex: 1; }
+  .station-nav li a { min-width: 0; padding: 0 3px; font-size: 9px; letter-spacing: 0.6px; }
+  body.is-article-visible #wrapper { padding: var(--sv-top) 0 0; }
+  body.is-article-visible #main article { min-height: calc(100vh - var(--sv-top)); max-height: none; overflow: visible; border-width: 1px 0 0; border-radius: 0; padding: 1.75rem 1.5rem 1rem; }
+}
+@media (max-width: 520px) {
+  :root { --pb-screen: 84px; --pb-h: 56px; }
+  #playbar { gap: 10px; padding-right: 6px; }
+  #pb-station { display: none; }
+  #playbar .pb-btns button { padding: 0 7px 0 8px; }
+}
