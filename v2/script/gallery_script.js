@@ -786,7 +786,31 @@ prevBtn.addEventListener('click', () => go(index - 1));
 nextBtn.addEventListener('click', () => go(index + 1));
 pauseBtn.addEventListener('click', togglePause);
 randomBtn.addEventListener('click', randomPhoto);
-for (const b of modeBtns) b.addEventListener('click', () => setMode(+b.dataset.mode));
+for (const b of modeBtns) b.addEventListener('click', () => { setMode(+b.dataset.mode); if (usesDepth(mode)) useTilt(); });
+
+/* ---------- Phones: tilting the device moves the focus / the parallax camera ----------
+   Only the orientation angles are read, nothing is stored or sent. Android gives them freely;
+   iOS shows its one-line "motion & orientation" prompt once, when depth or parallax is tapped.
+   Needs HTTPS. Without it (or if refused) the mouse / idle drift keep working as before. */
+let tiltOn = false, tiltBase = null;
+function onTilt(e) {
+  if (e.beta == null || e.gamma == null) return;
+  const portrait = (screen.orientation?.angle ?? window.orientation ?? 0) % 180 === 0;
+  const sideways = portrait ? e.gamma : e.beta;   // left / right
+  const forward = portrait ? e.beta : -e.gamma;   // towards / away
+  if (tiltBase === null) tiltBase = forward;      // the way the phone is held when it starts = centre
+  target.x = Math.min(1, Math.max(0, 0.5 + sideways / 50));
+  target.y = Math.min(1, Math.max(0, 0.5 + (forward - tiltBase) / 50));
+  lastMove = performance.now();
+}
+function useTilt() {
+  if (tiltOn || !matchMedia('(pointer: coarse)').matches || !('DeviceOrientationEvent' in window)) return;
+  const start = () => { tiltOn = true; tiltBase = null; window.addEventListener('deviceorientation', onTilt); };
+  if (typeof DeviceOrientationEvent.requestPermission === 'function') {
+    DeviceOrientationEvent.requestPermission().then(r => { if (r === 'granted') start(); }).catch(() => {});
+  } else start();
+}
+screen.orientation?.addEventListener('change', () => { tiltBase = null; });
 toggleBtn.addEventListener('click', e => { e.stopPropagation(); toggleSidebar(); });
 // Tap / click on the photo: the next one. A double click still goes fullscreen.
 let tapTimer = 0;
