@@ -265,7 +265,7 @@ body:not(.is-article-visible) #wrapper { justify-content: center; }
   opacity: 0; visibility: hidden; transform: translateY(6px);
   transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out, visibility 0s 0.25s;
 }
-#footer:hover .footer-panel, #footer:focus-within .footer-panel, #footer.open .footer-panel {
+#footer.open .footer-panel {
   opacity: 1; visibility: visible; transform: none; transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out;
 }
 #footer .footer-panel > p.copyright, #footer .footer-panel ul { margin: 0; }
@@ -290,3 +290,20 @@ body:not(.is-article-visible) #wrapper { justify-content: center; }
 #footer .footer-panel > p.copyright { order: 2; }
 #footer .footer-panel .credits { order: 3; }
 #main article ul.social-links a.social-text { border: 1px solid currentColor !important; color: #fff; }
+#footer.closed .footer-panel { opacity: 0 !important; visibility: hidden !important; transform: translateY(6px) !important; }
+
+/* The footer box is the cube only: the panel floats above it and takes no room (it used to cover
+   the bottom of the page invisibly, so taps on the station buttons there opened the credits) */
+#footer.site-footer { width: auto; gap: 0; }
+#footer .footer-panel {
+  position: absolute; bottom: calc(100% + 10px); left: 50%; translate: -50% 0;
+  width: max-content; pointer-events: none;
+}
+#footer.open .footer-panel { pointer-events: auto; }
+/* Hover reveals the panel only with a real pointer; touch screens use the tap */
+@media (hover: hover) and (pointer: fine) {
+  #footer:hover .footer-panel, #footer:focus-within .footer-panel {
+    opacity: 1; visibility: visible; transform: none; pointer-events: auto;
+    transition: opacity 0.25s ease-in-out, transform 0.25s ease-in-out;
+  }
+}

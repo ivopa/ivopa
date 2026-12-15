@@ -50,8 +50,16 @@
   for (const b of main.querySelectorAll('article .close')) b.addEventListener('click', () => { location.hash = ''; });
   // Footer cube: a tap (touch screens) or Enter opens the links + credits; Escape or a tap elsewhere closes them
   const glyph = footer.querySelector('.footer-glyph');
-  const setOpen = on => { footer.classList.toggle('open', on); glyph.setAttribute('aria-expanded', String(on)); };
-  glyph.addEventListener('click', e => { e.stopPropagation(); setOpen(!footer.classList.contains('open')); });
+  // .open: shown by a click; .closed: hidden by a second click, even under the pointer / with focus,
+  // until the pointer leaves the footer
+  const isShown = () => footer.classList.contains('open') || (!footer.classList.contains('closed') && footer.matches(':hover, :focus-within'));
+  const setOpen = on => {
+    footer.classList.toggle('open', on);
+    footer.classList.toggle('closed', !on);
+    glyph.setAttribute('aria-expanded', String(on));
+  };
+  glyph.addEventListener('click', e => { e.stopPropagation(); setOpen(!isShown()); });
+  footer.addEventListener('mouseleave', () => { footer.classList.remove('closed'); if (!footer.classList.contains('open')) glyph.setAttribute('aria-expanded', 'false'); });
   document.addEventListener('click', e => { if (!footer.contains(e.target)) setOpen(false); });
   window.addEventListener('keydown', e => { if (e.key === 'Escape') setOpen(false); });
   // The cube itself: 12 dotted edges, isometric tilt, turning slowly (still when motion is reduced)

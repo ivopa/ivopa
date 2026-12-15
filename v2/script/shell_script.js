@@ -6,7 +6,8 @@
 */
 (() => {
   const STATIONS = { tv: { src: 'tv.html?v=18', name: 'ivopa_tv' }, radio: { src: 'radio.html?v=18', name: 'ivopa_radio' } };
-  // Framed pages without sound: shown under the menu, removed when left (a running station stays docked)
+  // Framed pages without sound: shown under the menu, removed when left (never docked in the play bar;
+  // a running station stays in the bar above them)
   const PAGES = { gallery: { src: 'gallery.html?v=17', name: 'ivopa_gallery' } };
   let page = null, pageId = null;
   const $ = id => document.getElementById(id);
@@ -75,6 +76,8 @@
   }
 
   function update() {
+    // The play bar shows on every page (gallery included) while radio or tv runs. Only the stations
+    // dock into it: the gallery has no sound and is simply removed when left.
     const docked = !!frame && status.on && !big();
     bar.hidden = !docked;
     body.classList.toggle('has-playbar', docked);

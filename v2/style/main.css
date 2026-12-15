@@ -1892,15 +1892,19 @@ body.is-preload #footer {
     #bg:after { animation: none; }
 }
 
-/* Six menu entries: 3 + 3 grid on mid-size screens, single column on phones (as before) */
-@media screen and (min-width: 481px) and (max-width: 860px) {
+/* Four menu entries: one row at every width, like the section menu on the other pages
+   (the template stacked them on phones; a 3-column grid was left over from the six-entry menu) */
+@media screen and (max-width: 860px) {
+    #header nav { width: 100%; display: flex; justify-content: center; }
     #header nav ul {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
+        display: flex;
+        flex-direction: row;
+        width: min(100%, 28rem);
+        min-width: 0;
     }
-    #header nav ul li:nth-child(4) { border-left: 0; }
-    #header nav ul li:nth-child(n + 4) { border-top: solid 1px #ffffff; }
-    #header nav ul li a { min-width: 0; }
+    #header nav ul li { flex: 1 1 0; min-width: 0; border-top: 0 !important; border-left: solid 1px #ffffff; }
+    #header nav ul li:first-child { border-left: 0; }
+    #header nav ul li a { min-width: 0; width: 100%; height: 2.75rem; line-height: 2.75rem; padding: 0 0.25rem; letter-spacing: 0.1rem; }
 }
 
 /* Social links in the contact article */
@@ -1928,3 +1932,4 @@ ul.social-links .social-text {
     border-radius: 4px;
     padding: 0.1rem 0.35rem 0.1rem 0.5rem;
 }
+@media screen and (max-width: 480px) { #header nav ul li a { letter-spacing: 0.03rem; } }
