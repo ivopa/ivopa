@@ -29,7 +29,7 @@ body.is-article-visible #main article {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: rgba(255, 255, 255, 0.175) transparent;
-  border: solid 1px #ffffff;
+  /* border: solid 1px #ffffff; */ /* white frame around the sections: off */
   border-radius: 4px;
 }
 body.is-article-visible.has-playbar #main article { max-height: calc(100vh - var(--sv-top) - var(--ft-h) - var(--pb-h) - 48px); }
@@ -174,7 +174,7 @@ a.station-link.is-on:after, .station-nav a.is-on:after { content: " \25CF"; font
   .station-nav ul { flex: 1; }
   .station-nav li a { min-width: 0; padding: 0 3px; font-size: max(11px, 9px); letter-spacing: 0.6px; }
   body.is-article-visible #wrapper { padding: var(--sv-top) 0 0; }
-  body.is-article-visible #main article { min-height: calc(100vh - var(--sv-top)); max-height: none; overflow: visible; border-width: 1px 0 0; border-radius: 0; padding: 1.75rem 1.5rem 1rem; }
+  body.is-article-visible #main article { min-height: calc(100vh - var(--sv-top)); max-height: none; overflow: visible; /* border-width: 1px 0 0; */ border-radius: 0; padding: 1.75rem 1.5rem 1rem; }
 }
 @media (max-width: 520px) {
   :root { --pb-screen: 84px; --pb-h: 56px; }
