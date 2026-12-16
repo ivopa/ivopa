@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>ivopa_tv</title>
+  <link rel="stylesheet" href="style/fonts.css?v=1">
+  <link rel="stylesheet" href="style/style.css?v=19">
+  <script>
+    // The stations live inside the home page (so the menu never interrupts them)
+    if (window.top === window) location.replace('index.html#tv');
+    else document.documentElement.classList.add('embed');
+  </script>
+</head>
+<body data-station="tv">
+  <div class="station-page">
+  <h1 class="station-title">ivopa_tv</h1>
+  <div id="tv-container" class="station">
+    <div id="viz-wrapper" class="mono">
+      <canvas id="viz" role="img" aria-label="ivopa_tv picture: tap for the next video"></canvas>
+      <div id="scanlines"></div>
+      <div id="vignette"></div>
+      <div class="viz-tools">
+        <button id="explain-btn" aria-pressed="false" title="About this station [A]">about</button>
+        <button id="toggle-sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle Metadata Panel [I]">HIDE INFO</button>
+      </div>
+      <div id="start-screen">
+        <button id="start-btn">press to power on</button>
+        <div id="status-msg" role="status">Waiting for signal...</div>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <div id="sidebar-content">
+        <div>
+          <div class="meta-group"><div class="meta-label">Title</div><div class="meta-value" id="meta-title" aria-live="polite">-</div></div>
+          <div class="meta-group"><div class="meta-label">Recorded</div><div class="meta-value" id="meta-date">-</div></div>
+          <div class="meta-group"><div class="meta-label">Description</div><div class="meta-value" id="meta-description">-</div></div>
+          <div class="meta-group"><div class="meta-label">Keywords</div><div class="meta-value" id="meta-keywords">-</div></div>
+          <div class="meta-group"><div class="meta-label">Credits</div><div class="meta-value" id="meta-credits">-</div></div>
+          <div class="meta-group"><div class="meta-label">Specs</div><div class="meta-value" id="meta-specs">-</div></div>
+          <div class="meta-group"><div class="meta-label">Library</div><div class="meta-value" id="meta-library">-</div></div>
+          <div class="action-row invert">
+            <button class="action-btn" id="next-btn" title="Next video [Space]" disabled aria-label="Next">&gt;&gt;|</button>
+            <button class="action-btn" id="pause-btn" title="Pause / play [P]" disabled aria-label="Play / pause">||</button>
+            <button class="action-btn" id="mute-btn" title="Mute [M]" disabled>mute</button>
+          </div>
+        </div>
+        <div class="touch-controls">
+          <button class="action-btn" data-key="ArrowLeft" title="Back 10s" aria-label="Back 10 seconds">&lt;&lt;</button>
+          <button class="action-btn" data-key="ArrowRight" title="Forward 10s" aria-label="Forward 10 seconds">&gt;&gt;</button>
+          <button class="action-btn" data-key="KeyB" title="Mono">mono</button>
+          <button class="action-btn" data-key="KeyF" title="Fullscreen">fullscreen</button>
+        </div>
+        <div class="controls-guide">
+          <div><strong>[SPACE]</strong> Next</div>
+          <div><strong>[P]</strong> Pause</div>
+          <div><strong>[&larr;][&rarr;]</strong> Seek</div>
+          <div><strong>[M]</strong> Mute</div>
+          <div><strong>[F]</strong> Fullscreen</div>
+          <div><strong>[I]</strong> Panel</div>
+          <div><strong>[B]</strong> Mono</div>
+          <div><strong>[A]</strong> About</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+  <script src="script/station_common.js?v=3"></script>
+  <script src="script/tv_script.js?v=13"></script>
+  <script src="script/station_embed.js?v=5"></script>
+  <script src="script/mobile_bar.js?v=2"></script>
+  <script src="script/eyes.js?v=3"></script>
+</body>
+</html>

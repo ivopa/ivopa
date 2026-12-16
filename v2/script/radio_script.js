@@ -3,6 +3,10 @@
 const SHARE_URL = "https://n3xt.unlog.ca/index.php/s/YCZ4acxrKxNt4ZM";
 // Markdown shown by the TRANSMISSION visual (single-file public share)
 const TEXT_URL = "https://n3xt.unlog.ca/public.php/dav/files/E2BTKc2GotdgFEg";
+// Track table (single-file public share, CSV). One row per track, matched on the "file" column
+// (file name, with or without extension). A track with a row shows the table's values INSTEAD of
+// its embedded tags; an empty cell stays empty on purpose. Columns: file,title,artist,album,year,bpm,key,mood,note
+const TABLE_URL = "https://n3xt.unlog.ca/public.php/dav/files/K9xKrk5NEqYiTqW";
 // Recipient for "Request DL" emails. Leave empty to let the listener fill in the address.
 const REQUEST_EMAIL = "";
 const AUDIO_EXTS = ['.mp3', '.m4a', '.aac', '.ogg', '.oga', '.opus', '.flac', '.wav'];
@@ -115,7 +119,7 @@ function renderMeta() {
   metaArtist.textContent = pending ? 'Scanning...' : m.artist || '-';
   metaAlbum.textContent = pending ? 'Scanning...' : m.album || '-';
   const date = m.date || inferDateFromFilename(currentTrack.name);
-  metaDate.textContent = pending ? 'Scanning...' : [date, m.genre].filter(Boolean).join(' / ') || '-';
+  metaDate.textContent = pending ? 'Scanning...' : [date, m.genre, m.bpm && /^[\d.]+$/.test(m.bpm) ? m.bpm + ' bpm' : m.bpm, m.key].filter(Boolean).join(' / ') || '-';
   if (pending) metaComment.textContent = 'Scanning...';
   else metaComment.innerHTML = linkifyText(m.comment || '-');
   updateSpecsDisplay();
@@ -476,7 +480,45 @@ async function fetchHead(url, maxBytes) {
   return out.buffer.slice(0, n);
 }
 
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += c; }
+    else if (c === '"') q = true;
+    else if (c === ',' || c === ';' || c === '\t') { row.push(cell); cell = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cell); cell = ''; if (row.some(x => x.trim())) rows.push(row); row = []; }
+    else cell += c;
+  }
+  row.push(cell); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+const normKey = s => s.toLowerCase().replace(/\.[a-z0-9]{2,4}$/, '').replace(/\s+/g, ' ').trim();
+let tablePromise = null;
+function loadTable() {
+  tablePromise = tablePromise || fetch(TABLE_URL, { cache: 'no-cache' }).then(r => { if (!r.ok) throw 0; return r.text(); }).then(t => {
+    const rows = parseCsv(t), head = (rows.shift() || []).map(h => h.trim().toLowerCase());
+    const map = new Map();
+    if (head.includes('file')) for (const r of rows) {
+      const o = {}; head.forEach((h, i) => { o[h] = (r[i] || '').trim(); });
+      if (o.file) map.set(normKey(o.file), o);
+    }
+    return map;
+  }).catch(() => new Map());   // no table, or unreachable: tags only
+  return tablePromise;
+}
+
 async function fetchMeta(track) {
+  const [meta, table] = await Promise.all([fetchTags(track), loadTable()]);
+  const row = table.get(normKey(track.name)) || table.get(normKey(track.path));
+  if (!row) return meta;
+  return Object.assign({}, meta, {   // technical fields (rg, bits, channels...) stay from the file
+    title: row.title, artist: row.artist, album: row.album, date: row.year, bpm: row.bpm,
+    key: row.key, genre: row.mood, comment: row.note
+  });
+}
+
+async function fetchTags(track) {
   let buf = await fetchHead(track.streamUrl, 65536);
   const b = new Uint8Array(buf);
   // Large ID3 tags (embedded artwork): fetch exactly as much as the tag needs

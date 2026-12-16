@@ -82,10 +82,8 @@
     if (!still.matches) requestAnimationFrame(spin);
   }
   requestAnimationFrame(spin);
-  /* ---------- Two quiet things ---------- */
-  // 1. for whoever opens the console
-  console.log('%c[indistinct voices over PA]%c\n\nsource known. self-hosted, hand-drawn, no trackers.\ntry typing the name.', 'font: 600 13px monospace; letter-spacing: 2px', 'font: 12px monospace; color: #888');
-  // 2. typing "ivopa" anywhere: the name is announced in its other language for a moment
+  /* ---------- One quiet thing ---------- */
+  // typing "ivopa" anywhere: the name is announced in its other language for a moment
   const AR = '[أصوات غير واضحة عبر مكبرات الصوت]';
   let typed = '', swapTimer = 0;
   window.addEventListener('keydown', e => {
@@ -101,6 +99,7 @@
     swapTimer = setTimeout(() => { swapTimer = 0; title.textContent = before; title.removeAttribute('dir'); title.removeAttribute('lang'); document.title = docBefore; }, 4000);
   });
   window.addEventListener('hashchange', route);
+  window.addEventListener('about-rendered', () => { if (location.hash.length > 1 && !articles.some(a => a.id === location.hash.slice(1))) route(); });
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
 
   hide(main);

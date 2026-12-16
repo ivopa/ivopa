@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="icon" href="data:,">
+  <title>ivopa_radio</title>
+  <link rel="stylesheet" href="style/fonts.css?v=1">
+  <link rel="stylesheet" href="style/style.css?v=19">
+  <script>
+    // The stations live inside the home page (so the menu never interrupts them)
+    if (window.top === window) location.replace('index.html#radio');
+    else document.documentElement.classList.add('embed');
+  </script>
+</head>
+<body data-station="radio">
+  <div class="station-page">
+  <h1 class="station-title">ivopa_radio</h1>
+  <div id="radio-container" class="station">
+    <div id="viz-wrapper">
+      <canvas id="viz" role="img" aria-label="ivopa_radio visualizer: tap for the next track"></canvas>
+      <div id="scanlines"></div>
+      <div id="vignette"></div>
+      <div class="viz-tools">
+        <button id="explain-btn" aria-pressed="false" title="About this station [A]">about</button>
+        <button id="toggle-sidebar" aria-controls="sidebar" aria-expanded="true" title="Toggle Metadata Panel [I]">HIDE INFO</button>
+      </div>
+      <div id="start-screen">
+        <button id="start-btn">press to power on</button>
+        <div id="status-msg" role="status">Waiting to tune in...</div>
+      </div>
+    </div>
+
+    <div id="sidebar">
+      <div id="sidebar-content">
+        <div>
+          <div class="meta-group"><div class="meta-label">Title</div><div class="meta-value" id="meta-title" aria-live="polite">-</div></div>
+          <div class="meta-group"><div class="meta-label">Artist</div><div class="meta-value" id="meta-artist">-</div></div>
+          <div class="meta-group"><div class="meta-label">Album</div><div class="meta-value" id="meta-album">-</div></div>
+          <div class="meta-group"><div class="meta-label">Date / Genre</div><div class="meta-value" id="meta-date">-</div></div>
+          <div class="meta-group"><div class="meta-label">Comment</div><div class="meta-value" id="meta-comment">-</div></div>
+          <div class="meta-group"><div class="meta-label">Specs</div><div class="meta-value" id="meta-specs">-</div></div>
+          <div class="meta-group"><div class="meta-label">Library</div><div class="meta-value" id="meta-library">-</div></div>
+          <div class="action-row invert">
+            <button class="action-btn" id="keep-btn" title="Keep this track in your list [K], shift-click to clear" disabled>keep</button>
+            <button class="action-btn" id="copy-btn" title="Copy your list [C]" disabled>copy</button>
+            <button class="action-btn" id="request-btn" title="Email a download request for your list, or this track [R]" disabled>request</button>
+          </div>
+        </div>
+        <div class="touch-controls">
+          <button class="action-btn" data-key="ArrowLeft" title="Back 10s" aria-label="Back 10 seconds">&lt;&lt;</button>
+          <button class="action-btn" data-key="KeyP" title="Play / pause" aria-label="Play / pause">&gt; ||</button>
+          <button class="action-btn" data-key="Space" title="Next" aria-label="Next">&gt;&gt;|</button>
+          <button class="action-btn" data-key="ArrowRight" title="Forward 10s" aria-label="Forward 10 seconds">&gt;&gt;</button>
+          <button class="action-btn" data-key="KeyM" title="Mute">mute</button>
+          <button class="action-btn" data-key="KeyO" title="Switch visual [O]" aria-label="Switch visual">&#9861;</button>
+          <button class="action-btn" data-key="KeyF" title="Fullscreen">fullscreen</button>
+        </div>
+        <div class="controls-guide">
+          <div><strong>[SPACE]</strong> Next</div>
+          <div><strong>[P]</strong> Pause</div>
+          <div><strong>[&larr;][&rarr;]</strong> Seek</div>
+          <div><strong>[M]</strong> Mute</div>
+          <div><strong>[F]</strong> Fullscreen</div>
+          <div><strong>[I]</strong> Panel</div>
+          <div><strong>[O]</strong> Switch visual &#9861;</div>
+          <div><strong>[A]</strong> About</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  </div>
+  <script src="script/station_common.js?v=3"></script>
+  <script src="script/radio_script.js?v=14"></script>
+  <script src="script/station_embed.js?v=5"></script>
+  <script src="script/mobile_bar.js?v=2"></script>
+  <script src="script/eyes.js?v=3"></script>
+</body>
+</html>

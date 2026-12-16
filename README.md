@@ -3,14 +3,9 @@
 > archive note : source known
 
 this repository holds the website of **[indistinct voices over PA]** (ivopa),
-an audiovisual project working with the rhythmic structures of north african
-traditional instruments, gradual sonic textures, generative visuals and
-low-tech constructions — and with the acoustics of places under threat of
-alteration or destruction.
+an audiovisual project by Mourad Bncr.
 
-it is kept here for archival purposes. the project is private; the site is
-public, the repository is a record. if you found it, you are welcome to look
-around.
+it is kept here for archival purposes. the project is private; the site ispublic, the repository is a record. if you found it, you are welcome to look around.
 
 ---
 
@@ -39,7 +34,7 @@ to a folder is enough to put it on air. nothing is tracked, nothing is sold,
 there is no analytics.
 
 **minimal by intent.** plain html, css and javascript. no framework, no
-build step, no bundler. the visuals are drawn by hand on canvas and webgl.
+build step, no bundler. the visuals are drawn on canvas and webgl.
 one typeface, served from here like everything else: no third-party
 requests on load. black, white, thin rules, 4px corners.
 
@@ -68,10 +63,24 @@ focus, labelled controls, large touch targets on phones, no text under 11px,
 and no inverted flashes or motion for visitors who ask their system for
 reduced motion.
 
+## versions (a confession)
+
+there is no real versioning here, just folders side by side, because the
+project is not mature enough for tags and releases yet. so, honestly:
+
+- the repository root: v1, the plain page. kept as it was back in 2025.
+- `v2/`: introduces the rooms (radio, tv, gallery, about).
+- `v3/`: the same, plus an attempt to talk to robots: one static page per
+  work and per event, plain-text versions of about / press / works, a sitemap,
+  an atom feed, json-ld. same site, more doors.
+
+on bricole. if you are reading this later: the newest folder is
+the one to trust, the older ones are there for the archive.
+
 ## layout of the repository
 
 ```
-v2/                  the current site
+v2/, v3/             the site (v3 is the newest, see above)
   index.html         home, about, menus, play bar, footer
   radio.html         ivopa_radio
   tv.html            ivopa_tv
