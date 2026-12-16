@@ -99,8 +99,19 @@ function ramp(param, value, seconds) {
   param.linearRampToValueAtTime(value, t + seconds);
 }
 
+// A track that failed is left out of the shuffle for a while, then gets another chance: a dropped
+// connection, a sleeping phone or a busy server must not retire it for the whole session
+// (the old permanent list slowly shrank the pool until one track kept repeating).
+const BAD_FOR_MS = 120000;
+function isBad(i) {
+  const t = badTracks.get(i);
+  if (t === undefined) return false;
+  if (Date.now() - t > BAD_FOR_MS) { badTracks.delete(i); return false; }
+  return true;
+}
+
 function appendShuffled() {
-  let order = playlist.map((_, i) => i).filter(i => !badTracks.has(i));
+  let order = playlist.map((_, i) => i).filter(i => !isBad(i));
   if (!order.length) order = playlist.map((_, i) => i);
   for (let i = order.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

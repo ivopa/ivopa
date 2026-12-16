@@ -50,15 +50,18 @@ previews on phones and remembers its depth maps; the icon font holds two
 glyphs.
 
 **in the browser, on the visitor's machine.**
-- radio: loudness normalisation, spectrum, bpm and a set of monochrome
-  visualizers (ridges, spectrograph, flow field, goniometer, departures,
-  data log, depth field, transmission), drawn from the live signal.
+- radio: loudness normalisation, spectrum, bpm and six monochrome
+  visualizers drawn from the live signal. it opens on the transmission (the
+  text behind the about button, typed out once), then settles on the flow
+  field. the others: ridges with the stereo goniometer under them, an
+  isometric height map of the last 14 seconds (spectrograph), the queue as
+  a departures board, and the data log.
 - tv: two decks crossfading, loudness matching, low-resolution mode,
   glitch slices driven by the soundtrack.
 - gallery: depth maps estimated locally with a small open model, stored in
   the browser so a photo is only measured once; a depth view and an
   auto-parallax view are built on them.
-- the "about" texts (`radio.md`, `tv.md`) are received like a teleprinter.
+- the "about" texts (`radio.md`, `tv.md`) are received like a teleprinter, once.
 
 **accessible where it can be.** keyboard shortcuts for everything, visible
 focus, labelled controls, large touch targets on phones, no text under 11px,

@@ -53,7 +53,7 @@ let currentMeta = null;
 let tuning = false;
 let consecutiveErrors = 0;
 let preloadFailures = 0;
-const badTracks = new Set(); // tracks that failed to load are left out of future shuffles
+const badTracks = new Map(); // track index -> when it failed; left out of the shuffle for a while (see isBad)
 let primeTimer = null;
 let lastNormDb = 0;
 let toast = null;
@@ -722,9 +722,9 @@ function advance(manual) {
   currentTrack = playlist[idx];
   currentMeta = null;
   resetBpm();
-  if (autoVis && hadTrack) {
+  if (autoVis && hadTrack && visMode !== TX) { // never cuts the transmission short
     let m;
-    do { m = Math.floor(Math.random() * VIS_NAMES.length); } while (m === visMode);
+    do { m = 1 + Math.floor(Math.random() * (VIS_NAMES.length - 1)); } while (m === visMode); // all but the transmission
     visMode = m;
   }
   logLine('>> ' + clock() + ' ' + (manual ? 'SKIP' : 'NEXT') + ' ' + baseTitle(currentTrack), 'event');
@@ -767,8 +767,8 @@ function handlePlayError(deck, err) {
 function onDeckError(deck) {
   if (deck.idx < 0 || deck.failed) return;
   deck.failed = true;
-  badTracks.add(deck.idx);
-  if (badTracks.size < playlist.length) queue = queue.filter(i => !badTracks.has(i));
+  badTracks.set(deck.idx, Date.now());
+  if (playlist.some((_, i) => !isBad(i))) queue = queue.filter(i => !isBad(i));
   console.error('Track failed:', displayName(playlist[deck.idx]), deck.el.error);
   if (deck === decks[active]) {
     consecutiveErrors++;
@@ -936,21 +936,32 @@ vizWrapper.addEventListener('click', (e) => {
 // About: switch to the transmission visual (radio.md) and back
 const explainBtn = document.getElementById('explain-btn');
 let explainPrev = null;
+let txStart = 0; // when the transmission began (0 = not running)
+
+// Leave the transmission: back to what the about button interrupted, otherwise on to the flow field
+function endTransmission() {
+  txStart = 0;
+  if (explainPrev) {
+    autoVis = explainPrev.auto;
+    visMode = explainPrev.mode === TX ? FLOW : explainPrev.mode;
+    explainPrev = null;
+  } else visMode = FLOW;
+  glitch = Math.max(glitch, 0.8);
+}
+
 function toggleExplain() {
-  if (visMode !== 7) {
+  if (visMode !== TX) {
     explainPrev = { mode: visMode, auto: autoVis };
-    visMode = 7; autoVis = false;
-    textTyped = 0; textHoldUntil = 0;
+    visMode = TX; autoVis = false;
+    textTyped = 0; textHoldUntil = 0; txStart = 0;
     showToast('ABOUT');
   } else {
-    visMode = explainPrev ? explainPrev.mode : 0;
-    autoVis = explainPrev ? explainPrev.auto : autoVis;
-    explainPrev = null;
-    showToast('VIS ' + (visMode + 1) + '/' + VIS_NAMES.length + ' · ' + VIS_NAMES[visMode]);
+    endTransmission(); // pressed during the opening: skips it
+    showToast('VIS ' + visMode + '/' + (VIS_NAMES.length - 1) + ' \u00b7 ' + VIS_NAMES[visMode]);
   }
   glitch = Math.max(glitch, 0.8);
-  explainBtn.classList.toggle('on', visMode === 7);
-  explainBtn.setAttribute('aria-pressed', String(visMode === 7));
+  explainBtn.classList.toggle('on', visMode === TX);
+  explainBtn.setAttribute('aria-pressed', String(visMode === TX));
 }
 explainBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleExplain(); });
 
@@ -997,14 +1008,16 @@ const BANDS = 48;            // log-spaced frequency bands (mirrored => 96 point
 const HISTORY = 34;          // number of ridge lines
 const FONT = '"Source Code Pro", monospace';
 const FRAME_MS = 1000 / FPS;
-const VIS_NAMES = ['RIDGES', 'SPECTROGRAPH', 'FLOW FIELD', 'GONIOMETER', 'DEPARTURES', 'DATA LOG', 'DEPTH FIELD', 'TRANSMISSION'];
+// Six visuals. The transmission is the opening (once) and the about button; the flow field follows it.
+const VIS_NAMES = ['TRANSMISSION', 'FLOW FIELD', 'RIDGES', 'SPECTROGRAPH', 'QUEUE', 'DATA LOG'];
+const TX = 0, FLOW = 1;
 
 const scene = document.createElement('canvas');
 const sctx = scene.getContext('2d', { alpha: false });
 let W = 480, H = BASE_H, u = 1;
 // Canvas resolution follows the screen, capped: phones (touch, often 3x density) draw at most 540 lines
 const MAX_LINES = matchMedia('(pointer: coarse)').matches ? 540 : 1440;
-let visMode = 0; // 0 = ridges (default)
+let visMode = TX; // the radio opens on the transmission, once, then moves on to the flow field
 let autoVis = true; // a new visual on every track change
 
 let freqData = null;
@@ -1047,9 +1060,10 @@ new ResizeObserver(resize).observe(vizWrapper);
 resize();
 
 function cycleVis() {
-  visMode = (visMode + 1) % VIS_NAMES.length;
+  if (visMode === TX) endTransmission();                     // [O] during the transmission: on to the next
+  else visMode = visMode + 1 >= VIS_NAMES.length ? FLOW : visMode + 1; // the transmission is not in the cycle
   glitch = Math.max(glitch, 0.8);
-  showToast('VIS ' + (visMode + 1) + '/' + VIS_NAMES.length + ' · ' + VIS_NAMES[visMode]);
+  showToast('VIS ' + visMode + '/' + (VIS_NAMES.length - 1) + ' \u00b7 ' + VIS_NAMES[visMode]);
 }
 
 /* --- BPM: autocorrelation of a low-frequency onset envelope --- */
@@ -1137,7 +1151,7 @@ function avg(arr, from, to) {
 
 const ink = a => `rgba(235, 235, 235, ${a})`;
 
-/* --- Mode 1: ridges (receding into depth; left channel spectrum on the left half, right on the right) --- */
+/* --- Ridges (receding into depth; left channel spectrum on the left half, right on the right) --- */
 
 const RIDGE_ROWS = 34, RIDGE_EVERY = 2, RIDGE_BANDS = 40;
 const RIDGE_PTS = RIDGE_BANDS * 2;
@@ -1183,7 +1197,7 @@ function drawRidges() {
   const n = ridgeHist.length;
   if (!n) return;
   const s = (frame % RIDGE_EVERY) / RIDGE_EVERY; // rows drift away between captures
-  const horizonY = H * 0.2, baseY = H * 0.8;
+  const horizonY = H * 0.2, baseY = H * 0.62; // the lower third belongs to the goniometer
   for (let k = 0; k < n; k++) {
     const row = ridgeHist[k];
     const p = Math.max(0, (k + RIDGE_ROWS - n - s) / (RIDGE_ROWS - 1)); // 0 = far, 1 = near
@@ -1191,7 +1205,7 @@ function drawRidges() {
     const scale = 0.4 + 0.6 * p;
     const width = W * 0.74 * scale;
     const x0 = (W - width) / 2 + row[RIDGE_PTS + 1] * W;
-    const amp = H * 0.3 * scale;
+    const amp = H * 0.26 * scale;
     const step = width / (RIDGE_PTS - 1);
     const seed = row[RIDGE_PTS];
     for (let i = 0; i < RIDGE_PTS; i++) {
@@ -1218,6 +1232,8 @@ function drawRidges() {
     sctx.stroke(line);
     if (row[RIDGE_PTS + 2]) sctx.setLineDash([]);
   }
+  // Same vertical axis as the ridges: left / right spectra above, the stereo image they add up to below
+  drawGoniometer(Math.round(H * 0.675), PLOT_BOTTOM() - Math.round(16 * u));
 }
 
 /* ---------- Instrument modes: shared data collectors (run in every mode, so history survives switching) ---------- */
@@ -1226,8 +1242,6 @@ const NOTE_NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 
 const pad2 = n => String(n).padStart(2, '0');
 const clock = (d = new Date()) => pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
 const hhmm = d => pad2(d.getHours()) + ':' + pad2(d.getMinutes());
-const SPEC_FMIN = 40, SPEC_FMAX = 16000;
-const yOfFreq = (f, top, h) => top + h - Math.log(f / SPEC_FMIN) / Math.log(SPEC_FMAX / SPEC_FMIN) * h;
 
 let floatTime = null, floatFreq = null, floatL = null, floatR = null;
 let stereoFrame = -1;
@@ -1291,41 +1305,6 @@ function collectPeak() {
   peakSinceLog = Math.max(peakSinceLog, p);
 }
 
-/* Spectrograph: 4 columns/s, 60 s page, 96 log-spaced rows, dBFS */
-const SPEC_COLS = 240, SPEC_ROWS = 96, SPEC_COL_S = 0.25, SPEC_DB_MIN = -95, SPEC_DB_MAX = -25;
-const specCanvas = document.createElement('canvas');
-specCanvas.width = SPEC_COLS; specCanvas.height = SPEC_ROWS;
-const specCtx = specCanvas.getContext('2d');
-const specImg = specCtx.createImageData(SPEC_COLS, SPEC_ROWS);
-let specCol = 0, specT = null, specPageStart = new Date();
-
-function collectSpectrum(t) {
-  if (specT === null || t - specT > 5) specT = t;
-  if (t - specT < SPEC_COL_S) return;
-  specT += SPEC_COL_S;
-  stereoSpectrum();
-  const binHz = audioCtx.sampleRate / analyserL.fftSize;
-  const d = specImg.data;
-  if (specCol === 0) specPageStart = new Date();
-  for (let r = 0; r < SPEC_ROWS; r++) {
-    const f0 = SPEC_FMIN * Math.pow(SPEC_FMAX / SPEC_FMIN, (SPEC_ROWS - 1 - r) / SPEC_ROWS);
-    const f1 = SPEC_FMIN * Math.pow(SPEC_FMAX / SPEC_FMIN, (SPEC_ROWS - r) / SPEC_ROWS);
-    const i0 = Math.max(1, Math.round(f0 / binHz)), i1 = Math.max(i0, Math.round(f1 / binHz));
-    let db = -Infinity;
-    for (let i = i0; i <= i1 && i < floatFreq.length; i++) if (floatFreq[i] > db) db = floatFreq[i];
-    const v = Math.max(0, Math.min(1, (db - SPEC_DB_MIN) / (SPEC_DB_MAX - SPEC_DB_MIN)));
-    const g = Math.round(Math.round(v * 15) / 15 * 235); // 16 calibrated grey steps
-    const p = (r * SPEC_COLS + specCol) * 4;
-    d[p] = d[p + 1] = d[p + 2] = g;
-    d[p + 3] = 255;
-  }
-  // Clear the column ahead of the cursor, like a receiver writing a fresh line
-  const ahead = (specCol + 1) % SPEC_COLS;
-  for (let r = 0; r < SPEC_ROWS; r++) { const p = (r * SPEC_COLS + ahead) * 4; d[p] = d[p + 1] = d[p + 2] = 0; d[p + 3] = 255; }
-  specCtx.putImageData(specImg, 0, 0, specCol, 0, 2, SPEC_ROWS);
-  specCol = (specCol + 1) % SPEC_COLS;
-}
-
 /* Data log: one line per second */
 const LOG_MAX = 60;
 const logLines = [];
@@ -1371,7 +1350,6 @@ function collectAll(bands) {
   if (!analyser) return;
   const t = audioCtx.currentTime;
   collectPeak();
-  collectSpectrum(t);
   collectLog(t);
   collectDepth(t, bands);
 }
@@ -1382,58 +1360,89 @@ function smallFont(size = 7, weight = 400) { sctx.font = `${weight} ${Math.round
 const PLOT_TOP = () => Math.round(66 * u);
 const PLOT_BOTTOM = () => H - Math.round(26 * u);
 
-/* --- Mode 2: spectrograph --- */
+/* --- Spectrograph: an isometric height map (time x frequency x energy) --- */
+// The last 14 s as a wireframe terrain from a fixed isometric angle: frequency runs to the right
+// (bass on the left), time recedes to the left (the front edge is now), height is energy.
+// Rows are drawn far to near and each one is filled black first, so what is behind it stays hidden.
+
+const ISO_COS = Math.cos(Math.PI / 6), ISO_SIN = 0.5;
 
 function drawSpectrograph() {
-  const x0 = Math.round(34 * u), x1 = W - Math.round(12 * u);
-  const top = PLOT_TOP(), bottom = PLOT_BOTTOM() - Math.round(10 * u), h = bottom - top;
-  sctx.imageSmoothingEnabled = false;
-  sctx.drawImage(specCanvas, x0, top, x1 - x0, h);
-  sctx.strokeStyle = ink(0.4);
-  sctx.lineWidth = Math.max(1, Math.round(u));
-  sctx.strokeRect(x0 - 0.5, top - 0.5, x1 - x0 + 1, h + 1);
-  // Cursor
-  const cx = x0 + (specCol / SPEC_COLS) * (x1 - x0);
-  sctx.fillStyle = ink(0.9);
-  sctx.fillRect(Math.round(cx), top, Math.max(1, Math.round(u)), h);
-  // Frequency axis
-  smallFont(7);
-  sctx.textAlign = 'right';
-  sctx.textBaseline = 'middle';
-  for (const [f, label] of [[50, '50'], [100, '100'], [200, '200'], [500, '500'], [1000, '1k'], [2000, '2k'], [5000, '5k'], [10000, '10k']]) {
-    const y = Math.round(yOfFreq(f, top, h));
-    sctx.fillStyle = ink(0.6);
-    sctx.fillText(label, x0 - Math.round(4 * u), y);
-    sctx.fillStyle = ink(0.12);
-    sctx.fillRect(x0, y, x1 - x0, 1);
+  const n = depth.length;
+  if (n < 2) return;
+  const nb = depth[0].length;
+  const frac = depthT !== null && audioCtx ? Math.min(1, (audioCtx.currentTime - depthT) / DEPTH_ROW_S) : 0;
+  // Fit the block (floor diamond + peaks) in the plot area, centred
+  // The block is centred, so it may rise into the free top corners' middle (the readouts sit at the sides)
+  const w = W - Math.round(24 * u), oyMax = PLOT_BOTTOM() - Math.round(10 * u), h = oyMax - Math.round(34 * u);
+  const k = 0.7, PEAK = 0.34;                       // time depth vs frequency width, peak height vs width
+  const Lf = Math.min(w / ((1 + k) * ISO_COS), h / ((1 + k) * ISO_SIN + PEAK));
+  const Lt = Lf * k, amp = PEAK * Lf;
+  const a = Lf / (nb - 1), b = Lt / (DEPTH_ROWS - 1);
+  const ox = Math.round(W / 2 - (Lf - Lt) * ISO_COS / 2), oy = oyMax;
+  const P = (i, d, e) => [ox + (i * a - d * b) * ISO_COS, oy - (i * a + d * b) * ISO_SIN - e * amp];
+
+  // Floor outline
+  sctx.strokeStyle = ink(0.28);
+  sctx.lineWidth = Math.max(1, u * 0.8);
+  sctx.beginPath();
+  for (const [i, d] of [[0, 0], [nb - 1, 0], [nb - 1, DEPTH_ROWS - 1], [0, DEPTH_ROWS - 1]]) {
+    const [x, y] = P(i, d, 0);
+    if (i === 0 && d === 0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
   }
-  // Time axis: 10 s ticks across the 60 s page
+  sctx.closePath();
+  sctx.stroke();
+
+  const dOf = j => n - 1 - j + frac;                 // depth of row j (0 = newest = front edge)
+  const level = v => Math.min(1, v * 1.15);
+  let prev = null;
+  for (let j = 0; j < n; j++) {                      // oldest (far) first
+    const row = depth[j], d = dOf(j);
+    const near = Math.pow(Math.max(0, 1 - d / DEPTH_ROWS), 1.2);
+    // The strip between this row and the one behind it: a few lines along time make the surface readable
+    if (prev) {
+      sctx.strokeStyle = ink(0.1 + 0.4 * near);
+      sctx.beginPath();
+      for (let i = 0; i < nb; i += 8) {
+        const [x0, y0] = P(i, dOf(j - 1), level(prev[i])), [x1, y1] = P(i, d, level(row[i]));
+        sctx.moveTo(x0, y0); sctx.lineTo(x1, y1);
+      }
+      sctx.stroke();
+    }
+    // Fill under the ridge with black (hides the rows behind), then the ridge line
+    const ridge = new Path2D();
+    for (let i = 0; i < nb; i++) { const [x, y] = P(i, d, level(row[i])); if (i) ridge.lineTo(x, y); else ridge.moveTo(x, y); }
+    const area = new Path2D(ridge);
+    for (let i = nb - 1; i >= 0; i--) { const [x, y] = P(i, d, 0); area.lineTo(x, y); }
+    area.closePath();
+    sctx.fillStyle = '#000';
+    sctx.fill(area);
+    sctx.strokeStyle = ink(0.12 + 0.88 * near);
+    sctx.lineWidth = Math.max(1, u * (0.6 + 0.5 * near));
+    sctx.stroke(ridge);
+    prev = row;
+  }
+
+  // Axes: frequency along the front edge, time along the left edge
+  smallFont(7);
+  sctx.fillStyle = ink(0.6);
   sctx.textAlign = 'center';
   sctx.textBaseline = 'top';
-  for (let s = 0; s <= 60; s += 10) {
-    const x = x0 + (s / 60) * (x1 - x0);
-    sctx.fillStyle = ink(0.5);
-    sctx.fillRect(Math.round(x), bottom, 1, Math.round(3 * u));
-    sctx.fillText(s + 's', x, bottom + Math.round(4 * u));
+  const fMax = Math.min(14000, audioCtx ? audioCtx.sampleRate / 2 : 14000);
+  for (const [f, label] of [[100, '100'], [1000, '1k'], [10000, '10k']]) {
+    const [x, y] = P(Math.log(f / 40) / Math.log(fMax / 40) * (nb - 1), 0, 0);
+    sctx.fillRect(Math.round(x), Math.round(y), 1, Math.round(3 * u));
+    sctx.fillText(label, x, y + Math.round(5 * u));
   }
-  sctx.textAlign = 'left';
-  sctx.fillStyle = ink(0.6);
-  sctx.fillText('Hz', Math.round(8 * u), top - Math.round(10 * u));
-  // dB legend
   sctx.textAlign = 'right';
-  const lw = Math.round(48 * u), lx = x0 + Math.round(26 * u), ly = top - Math.round(10 * u);
-  for (let i = 0; i < 16; i++) {
-    sctx.fillStyle = `rgb(${Math.round(i / 15 * 235)},${Math.round(i / 15 * 235)},${Math.round(i / 15 * 235)})`;
-    sctx.fillRect(lx + Math.round(i * lw / 16), ly, Math.ceil(lw / 16), Math.round(5 * u));
-  }
-  sctx.fillStyle = ink(0.6);
   sctx.textBaseline = 'middle';
-  sctx.fillText(SPEC_DB_MIN + ' ', lx, ly + Math.round(2.5 * u));
-  sctx.textAlign = 'left';
-  sctx.fillText(' ' + SPEC_DB_MAX + ' dBFS', lx + lw, ly + Math.round(2.5 * u));
+  const [tx, ty] = P(0, DEPTH_ROWS - 1, 0);
+  sctx.fillText('-' + (DEPTH_ROWS * DEPTH_ROW_S) + 's', tx - Math.round(5 * u), ty);
+  const [nx, ny] = P(0, 0, 0);
+  sctx.fillText('NOW', nx - Math.round(5 * u), ny);
 }
 
-/* --- Mode 3: flow field (particles advected through a noise field, blurred trails) --- */
+/* --- Flow field (particles advected through a noise field, blurred trails) --- */
 // Sound drives the field: loudness = speed, bass = outward pull, spectral flux = turbulence
 
 const PERM = new Uint8Array(512);
@@ -1546,62 +1555,46 @@ function drawFlowField(bands, bass) {
   sctx.imageSmoothingEnabled = false;
 }
 
-/* --- Mode 4: goniometer (stereo vectorscope) --- */
+/* --- Goniometer (stereo vectorscope): the lower part of the ridges visual --- */
 
 let corrSmooth = 0;
 
-function drawGoniometer() {
+function drawGoniometer(top, bottom) {
   readStereo();
-  const top = PLOT_TOP(), bottom = PLOT_BOTTOM() - Math.round(16 * u);
-  const R = (bottom - top) / 2, cx = W / 2, cy = top + R;
-  // Graticule: diamond = full scale, L/R diagonals, M vertical, S horizontal
+  const R = Math.min((bottom - top) / 2, W * 0.16), cx = W / 2, cy = top + R;
+  // Graticule, kept light: the diamond is full scale, the cross is mid / side
   sctx.strokeStyle = ink(0.22);
   sctx.lineWidth = Math.max(1, u * 0.8);
   sctx.beginPath();
   sctx.moveTo(cx, cy - R); sctx.lineTo(cx + R, cy); sctx.lineTo(cx, cy + R); sctx.lineTo(cx - R, cy); sctx.closePath();
   sctx.moveTo(cx, cy - R); sctx.lineTo(cx, cy + R);
   sctx.moveTo(cx - R, cy); sctx.lineTo(cx + R, cy);
-  sctx.moveTo(cx - R / 2, cy - R / 2); sctx.lineTo(cx + R / 2, cy + R / 2);
-  sctx.moveTo(cx + R / 2, cy - R / 2); sctx.lineTo(cx - R / 2, cy + R / 2);
   sctx.stroke();
-  smallFont(7, 600);
-  sctx.fillStyle = ink(0.6);
-  sctx.textAlign = 'center';
-  sctx.textBaseline = 'bottom';
-  sctx.fillText('M', cx, cy - R - Math.round(2 * u));
-  sctx.fillText('L', cx - R / 2 - Math.round(5 * u), cy - R / 2);
-  sctx.fillText('R', cx + R / 2 + Math.round(5 * u), cy - R / 2);
-  sctx.textBaseline = 'middle';
-  sctx.fillText('+S', cx - R - Math.round(9 * u), cy);
-  sctx.fillText('-S', cx + R + Math.round(9 * u), cy);
-  if (!floatL) return;
-  // Trace: mid up, side across (L to the left)
-  sctx.fillStyle = ink(0.55);
-  const k = R * Math.SQRT1_2, dot = Math.max(1, Math.round(u));
-  for (let i = floatL.length - 2048; i < floatL.length; i++) { // latest 46 ms
-    const l = floatL[i], r = floatR[i];
-    sctx.fillRect(Math.round(cx - (l - r) * k), Math.round(cy - (l + r) * k), dot, dot);
+  if (floatL) {
+    // Trace: mid up, side across (L to the left)
+    sctx.fillStyle = ink(0.6);
+    const k = R * Math.SQRT1_2, dot = Math.max(1, Math.round(u));
+    for (let i = floatL.length - 2048; i < floatL.length; i++) { // latest 46 ms
+      const l = floatL[i], r = floatR[i];
+      sctx.fillRect(Math.round(cx - (l - r) * k), Math.round(cy - (l + r) * k), dot, dot);
+    }
   }
-  // Correlation meter
+  // Correlation meter under it: -1 (out of phase) .. +1 (mono)
   corrSmooth = corrSmooth * 0.85 + correlation() * 0.15;
-  const mx0 = cx - R, mw = 2 * R, my = bottom + Math.round(8 * u);
+  const mw = Math.round(W * 0.28), mx0 = Math.round(cx - mw / 2), my = Math.round(cy + R + 7 * u);
   sctx.fillStyle = ink(0.2);
   sctx.fillRect(mx0, my, mw, Math.max(1, Math.round(u)));
-  for (const v of [-1, -0.5, 0, 0.5, 1]) sctx.fillRect(Math.round(mx0 + (v + 1) / 2 * mw), my - Math.round(2 * u), 1, Math.round(5 * u));
+  for (const v of [-1, 0, 1]) sctx.fillRect(Math.round(mx0 + (v + 1) / 2 * mw), my - Math.round(2 * u), 1, Math.round(5 * u));
   sctx.fillStyle = ink(0.95);
   sctx.fillRect(Math.round(mx0 + (corrSmooth + 1) / 2 * mw) - Math.round(u), my - Math.round(3 * u), Math.ceil(2 * u), Math.round(7 * u));
   smallFont(7);
   sctx.textBaseline = 'top';
-  sctx.fillStyle = ink(0.55);
-  sctx.textAlign = 'left';
-  sctx.fillText('-1', mx0, my + Math.round(5 * u));
-  sctx.textAlign = 'right';
-  sctx.fillText('+1', mx0 + mw, my + Math.round(5 * u));
   sctx.textAlign = 'center';
+  sctx.fillStyle = ink(0.55);
   sctx.fillText('CORR ' + (corrSmooth >= 0 ? '+' : '') + corrSmooth.toFixed(2), cx, my + Math.round(5 * u));
 }
 
-/* --- Mode 5: departures board (the real queue, real times) --- */
+/* --- Queue: a departures board of the real queue, with real times --- */
 
 const FLAP_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789:-.';
 const board = [];
@@ -1637,7 +1630,7 @@ function metaTitleIfLoaded(idx) {
 }
 
 
-function drawDepartures(now) {
+function drawQueue(now) {
   smallFont(8, 600);
   const cw = sctx.measureText('M').width;
   const x0 = Math.round(10 * u), x1 = W - Math.round(10 * u);
@@ -1679,7 +1672,7 @@ function drawDepartures(now) {
   board.length = rows.length;
 }
 
-/* --- Mode 6: data log (teleprinter) --- */
+/* --- Data log (teleprinter): what the analysis of the music says about the music; the analysis file (approach A) will feed it --- */
 
 function drawDataLog(now) {
   smallFont(7.5, 400);
@@ -1702,48 +1695,7 @@ function drawDataLog(now) {
   });
 }
 
-/* --- Mode 7: depth field (travelling point cloud: time x frequency x energy) --- */
-
-function drawDepthField() {
-  if (!depth.length) return;
-  const n = depth.length;
-  const frac = depthT !== null && audioCtx ? Math.min(1, (audioCtx.currentTime - depthT) / DEPTH_ROW_S) : 0;
-  const cx = W / 2, horizon = PLOT_TOP() + Math.round(6 * u), ground = PLOT_BOTTOM() - Math.round(8 * u);
-  const spread = W * 0.46, lift = (ground - horizon) * 0.55;
-  const project = (bandPos, age, e) => {
-    const z = 1 + (age + frac) * 0.12;
-    return [cx + (bandPos - 0.5) * 2 * spread / z, horizon + (ground - horizon) / z - e * lift / z, z];
-  };
-  for (let k = 0; k < n; k++) {
-    const row = depth[k];
-    const age = n - 1 - k; // 0 = newest = nearest
-    const z = 1 + (age + frac) * 0.12;
-    const shade = Math.max(0.06, Math.min(1, 1.25 / z - 0.15)); // depth-map shading: near = bright
-    sctx.fillStyle = ink(shade);
-    const size = Math.max(1, Math.round(2.2 * u / z));
-    for (let b = 0; b < row.length; b++) {
-      const [x, y] = project(b / (row.length - 1), age, row[b]);
-      sctx.fillRect(Math.round(x), Math.round(y), size, size);
-    }
-  }
-  // Calibrated axes on the nearest row: frequency (log) and time depth
-  smallFont(7);
-  sctx.fillStyle = ink(0.5);
-  sctx.textAlign = 'center';
-  sctx.textBaseline = 'top';
-  const fMax = Math.min(14000, audioCtx ? audioCtx.sampleRate / 2 : 14000);
-  for (const [f, label] of [[100, '100'], [1000, '1k'], [10000, '10k']]) {
-    const pos = Math.log(f / 40) / Math.log(fMax / 40);
-    const [x, y] = project(pos, 0, 0);
-    sctx.fillText(label, x, y + Math.round(4 * u));
-  }
-  const [fx, fy] = project(0, DEPTH_ROWS - 1, 0);
-  sctx.textAlign = 'right';
-  sctx.textBaseline = 'middle';
-  sctx.fillText('-' + (DEPTH_ROWS * DEPTH_ROW_S) + 's', fx - Math.round(4 * u), fy);
-}
-
-/* --- Mode 8: transmission (markdown text from Nextcloud, received like a teleprinter) --- */
+/* --- Transmission: markdown text from Nextcloud, received like a teleprinter. Plays once (the opening, or the about button) --- */
 
 let textBlocks = null, textError = false, textFetchedAt = 0, textBytes = 0;
 let textLines = [], textTotal = 0, textWrapKey = '', textTyped = 0, textHoldUntil = 0;
@@ -1752,6 +1704,11 @@ const CORRUPT = '░▒▓█/\\|#';
 
 function drawTransmission(now, live) {
   if (Date.now() - textFetchedAt > 10 * 60 * 1000) loadText(); // refresh every 10 min
+  // Nothing is received until the radio is switched on: the opening starts with the power button
+  if (startScreen.style.display !== 'none') { txStart = 0; textTyped = 0; textHoldUntil = 0; return; }
+  if (!txStart) txStart = now;
+  // No text (offline, blocked): say so for a moment, then move on instead of waiting forever
+  if (!textBlocks && now - txStart > (textError ? 4000 : 15000)) { endTransmission(); return; }
   const top = PLOT_TOP(), bottom = PLOT_BOTTOM();
   smallFont(8, 400);
   sctx.textBaseline = 'top';
@@ -1772,10 +1729,10 @@ function drawTransmission(now, live) {
     textWrapKey = key;
     textTyped = Math.min(textTyped, textTotal);
   }
-  // Typing speed follows loudness; the page holds at the end, then repeats
+  // Typing speed follows loudness; the page holds at the end for a few seconds, then the transmission is over
   if (textTyped >= textTotal) {
     if (!textHoldUntil) textHoldUntil = now + 6000;
-    else if (now > textHoldUntil) { textTyped = 0; textHoldUntil = 0; }
+    else if (now > textHoldUntil) { textHoldUntil = 0; endTransmission(); return; }
   } else {
     textTyped += live ? 0.35 + Math.min(1, rms() * 4) * 1.2 : 0.12;
   }
@@ -1974,18 +1931,16 @@ function drawFrame(now) {
   sctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
   sctx.fillRect(0, 0, W, H);
   switch (visMode) {
-    case 0: drawRidges(); break;
-    case 1: drawSpectrograph(); break;
-    case 2: drawFlowField(bands, bass); break;
-    case 3: drawGoniometer(); break;
-    case 4: drawDepartures(now); break;
+    case TX: drawTransmission(now, live); break;
+    case FLOW: drawFlowField(bands, bass); break;
+    case 2: drawRidges(); break;          // ridges above, goniometer below
+    case 3: drawSpectrograph(); break;    // isometric height map
+    case 4: drawQueue(now); break;
     case 5: drawDataLog(now); break;
-    case 6: drawDepthField(); break;
-    case 7: drawTransmission(now, live); break;
   }
   drawOsd(now);
-  explainBtn.classList.toggle('on', visMode === 7);
-  explainBtn.setAttribute('aria-pressed', String(visMode === 7));
+  explainBtn.classList.toggle('on', visMode === TX);
+  explainBtn.setAttribute('aria-pressed', String(visMode === TX));
 
   // Output: copy scene with horizontal slice displacement
   ctx.globalCompositeOperation = 'source-over';

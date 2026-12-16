@@ -49,7 +49,7 @@ let currentMeta = null;
 let tuning = false;
 let consecutiveErrors = 0;
 let preloadFailures = 0;
-const badTracks = new Set();
+const badTracks = new Map(); // track index -> when it failed; left out of the shuffle for a while (see isBad)
 let primeTimer = null;
 let lastNormDb = 0;
 let toast = null;
@@ -538,8 +538,8 @@ function handlePlayError(deck, err) {
 function onDeckError(deck) {
   if (deck.idx < 0 || deck.failed) return;
   deck.failed = true;
-  badTracks.add(deck.idx);
-  if (badTracks.size < playlist.length) queue = queue.filter(i => !badTracks.has(i));
+  badTracks.set(deck.idx, Date.now());
+  if (playlist.some((_, i) => !isBad(i))) queue = queue.filter(i => !isBad(i));
   console.error('Video failed:', displayName(playlist[deck.idx]), deck.el.error);
   if (deck === decks[active]) {
     consecutiveErrors++;
