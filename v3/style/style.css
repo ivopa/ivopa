@@ -1,5 +1,5 @@
 /* ivopa_radio + ivopa_tv: shared stylesheet (nextcloudtv/radio.html, nextcloudtv/tv.html)
-   Visual language follows the [indistinct voices over PA] site: light monospace,
+   Visual language follows the [indistinct voices over PA] site: light sans-serif,
    light letter-spacing, thin white rules, 4px corners, textured #1b1f22 ground. */
 
 :root {
@@ -28,7 +28,7 @@ body {
   background-size: 100% 100%, auto, 256px 256px;
   background-attachment: fixed;
   color: var(--fg);
-  font-family: 'Source Code Pro', monospace;
+  font-family: 'Inter', sans-serif;
   font-weight: 300;
   letter-spacing: 0.3px;
   min-height: 100vh;
@@ -584,7 +584,7 @@ button:focus-visible, a:focus-visible { outline: 2px solid var(--fg); outline-of
 /* Fullscreen still takes only the .station (the player); the title stays on the page. */
 .station-page { width: min(1080px, 100%); margin: 0 auto; }
 .station-title {
-  font-family: "Source Code Pro", monospace; color: #fff; font-weight: 600;
+  font-family: "Inter", sans-serif; color: #fff; font-weight: 600;
   font-size: 24px; line-height: 1.4; letter-spacing: 8px;
   width: max-content; max-width: 100%; border-bottom: 1px solid #fff;
   padding-bottom: 8px; margin: 0 0 32px; text-transform: none !important;

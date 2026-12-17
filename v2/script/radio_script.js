@@ -1048,7 +1048,7 @@ window.addEventListener('keydown', (e) => {
 const BASE_H = 270;          // low-res height; all sizes are laid out in units of BASE_H
 const BANDS = 48;            // log-spaced frequency bands (mirrored => 96 points per ridge)
 const HISTORY = 34;          // number of ridge lines
-const FONT = '"Source Code Pro", monospace';
+const FONT = '"Inter", sans-serif';
 const FRAME_MS = 1000 / FPS;
 // Six visuals. The transmission is the opening (once) and the about button; the flow field follows it.
 const VIS_NAMES = ['TRANSMISSION', 'FLOW FIELD', 'RIDGES', 'SPECTROGRAPH', 'QUEUE', 'DATA LOG'];

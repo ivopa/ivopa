@@ -660,7 +660,7 @@ window.addEventListener('keydown', (e) => {
 /* ---------- Overlay: OSD, grain, glitch slices; low-res mode redraws the picture at 270 lines ---------- */
 
 const BASE_H = 270;
-const FONT = '"Source Code Pro", monospace';
+const FONT = '"Inter", sans-serif';
 const FRAME_MS = 1000 / FPS;
 
 const scene = document.createElement('canvas');

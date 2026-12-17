@@ -2,7 +2,7 @@
    [indistinct voices over PA] - home page (v2/index.html)
    Trimmed: the unused Form, Box, Actions, Icons and Table blocks were removed (see the original in ../assets/css).
    Based on Dimension by HTML5 UP (html5up.net | @ajlkn), CCA 3.0 license.
-   Adapted: no Font Awesome / Source Sans imports (Source Code Pro is loaded by the page),
+   Adapted: no Font Awesome / Source Sans imports (Inter is loaded by the page),
    local asset paths, CSS grain instead of noise.gif, 6-item menu.
 */
 
@@ -219,7 +219,7 @@ input,
 select,
 textarea {
     color: #ffffff;
-    font-family: "Source Code Pro", sans-serif;
+    font-family: "Inter", sans-serif;
     font-weight: 300;
     font-size: max(11px, 1rem);
     line-height: 1.65;

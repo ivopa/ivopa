@@ -11,7 +11,7 @@ it is kept here for archival purposes. the project is private; the site ispublic
 
 ## what the site is
 
-a small, dark, monospace place. one page, a few rooms:
+a small, dark, sans-serif place. one page, a few rooms:
 
 ```
 about      bio, epk, news, works, contact
@@ -133,7 +133,7 @@ github pages does not allow custom headers (it caches for ten minutes).
 ## credits
 
 - design based on [Dimension](https://html5up.net/dimension) by HTML5 UP — CC BY 3.0
-- type: [Source Code Pro](https://github.com/adobe-fonts/source-code-pro) by Paul D. Hunt / Adobe — SIL OFL 1.1, self-hosted (latin subsets)
+- type: [Inter](https://rsms.me/inter/) by Rasmus Andersson — SIL OFL 1.1, self-hosted (latin subsets)
 - icons: [Font Awesome Free](https://fontawesome.com) (two brand glyphs, subset) — CC BY 4.0 / SIL OFL 1.1
 - gallery depth: [Depth Anything V2 Small](https://github.com/DepthAnything/Depth-Anything-V2) — Apache-2.0,
   run with [Transformers.js](https://github.com/huggingface/transformers.js) — Apache-2.0,

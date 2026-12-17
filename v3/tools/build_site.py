@@ -50,7 +50,7 @@ PAGE = """<!doctype html>
 <link rel="canonical" href="{canon}">
 <meta property="og:type" content="website"><meta property="og:title" content="{title}"><meta property="og:description" content="{desc}">
 <link rel="stylesheet" href="{up}style/fonts.css">
-<style>body{{background:#000;color:#fff;font:400 15px/1.7 'Source Code Pro',monospace;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}}
+<style>body{{background:#000;color:#fff;font:400 15px/1.7 'Inter',sans-serif;margin:0;display:flex;min-height:100vh;align-items:center;justify-content:center}}
 main{{max-width:34em;padding:2em}}h1{{font-size:1.1em;letter-spacing:.1em;text-transform:uppercase;margin:0 0 .3em}}p{{margin:.4em 0}}
 a{{color:#fff;border-bottom:1px solid #fff;text-decoration:none}}a:focus-visible{{outline:2px solid #fff;outline-offset:3px}}.k{{color:#bbb}}</style>
 <script type="application/ld+json">{ld}</script></head>
