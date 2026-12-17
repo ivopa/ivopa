@@ -314,3 +314,8 @@ body:not(.is-article-visible) #wrapper { justify-content: center; }
 .ivopa-eyes.on { opacity: 0.85; }
 .ivopa-eyes img { width: 3px; height: 3px; display: block; image-rendering: pixelated; transition: transform 0.15s ease-in; }
 .ivopa-eyes.caught img { transform: scaleY(0); }
+
+/* Subvert (and any logo link): the self-hosted white logo, same weight as the icons beside it */
+a.social-logo { display: inline-flex; align-items: center; border-bottom: 0 !important; opacity: 0.85; }
+a.social-logo:hover, a.social-logo:focus-visible { opacity: 1; }
+a.social-logo img { height: 22px; width: auto; display: block; }

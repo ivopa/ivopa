@@ -85,11 +85,11 @@ v2/, v3/             the site (v3 is the newest, see above)
   radio.html         ivopa_radio
   tv.html            ivopa_tv
   gallery.html       ivopa_gallery
-  ir.html            ivopa_ir, an impulse-response study (not linked from the menu)
   script/            one script per page, the shell that keeps stations alive,
                      station_common.js (shared by radio and tv), and a few small helpers
   style/             main.css (template), shell.css (page), style.css (stations)
   images/            the few images the page itself uses
+archive/ir/          ivopa_ir, an impulse-response study, taken out of the served folders
 index.html, assets/  the previous version of the site, kept as it was
 ```
 

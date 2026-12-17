@@ -3,7 +3,7 @@
   Source of truth: the Nextcloud share below. A copy lives next to the site (about.md) and is
   used until the share answers (the share sends no CORS header, so it only answers on n3xt.unlog.ca).
   Conventions:  # title | ## section | ### list label | > aside | - list | ![alt](src "title") image
-  Link titles:  "button" | "chip" | "icon:instagram" / "icon:mastodon"
+  Link titles:  "button" | "chip" | "logo:path/to.png" | "icon:instagram" / "icon:mastodon"
 */
 (function () {
   // Each container: <div data-md="NEXTCLOUD_TOKEN" data-local="about.md"> (id used for the cache key)
@@ -28,6 +28,10 @@
       let cls = '', inner = plain(text), aria = '';
       if (title === 'button') cls = 'button primary';
       else if (title === 'chip') cls = 'social-text';
+      else if (/^logo:\S+$/.test(title)) {       // a link shown as a (self-hosted) logo; the text is its alt
+        cls = 'social-logo';
+        inner = '<img src="' + esc(safe(title.slice(5))) + '" alt="' + esc(text) + '" height="22" decoding="async">';
+      }
       else if (/^icon:[a-z-]+$/.test(title)) {
         const name = title.slice(5);
         cls = 'icon brands fa-' + name;
@@ -37,7 +41,7 @@
       }
       if (ext) rel.push('noopener', 'noreferrer');
       out.push('<a href="' + esc(href) + '"' + (cls ? ' class="' + cls + '"' : '') +
-        (title && !cls ? ' title="' + esc(title) + '"' : (cls && title.indexOf('icon:') === 0 || title === 'chip' ? ' title="' + esc(title === 'chip' ? text : text) + '"' : '')) +
+        (title && !cls ? ' title="' + esc(title) + '"' : (cls ? ' title="' + esc(text) + '"' : '')) +
         aria + (ext ? ' target="_blank"' : '') + (rel.length ? ' rel="' + rel.join(' ') + '"' : '') + '>' + inner + '</a>');
       last = re.lastIndex;
     }
@@ -45,10 +49,10 @@
     return out.join('');
   }
 
-  function render(md) {
+  function render(md, pre) {
     const lines = md.replace(/\r/g, '').split('\n');
     const used = {};
-    const id = s => { let b = slug(s) || 'x', n = b, i = 2; while (used[n]) n = b + '-' + i++; used[n] = 1; return n; };
+    const id = s => { let b = pre + (slug(s) || 'x'), n = b, i = 2; while (used[n]) n = b + '-' + i++; used[n] = 1; return n; };
     let html = '', i = 0, open = false;
     const closeSec = () => { if (open) { html += '</section>'; open = false; } };
     while (i < lines.length) {
@@ -74,7 +78,7 @@
       }
       else if (/^- /.test(l)) {
         const it = []; while (i < lines.length && /^- /.test(lines[i])) it.push(lines[i++].slice(2));
-        const social = it.some(x => /\("?[^)]*"(chip|icon:[a-z-]+)"\)/.test(x));
+        const social = it.some(x => /\("?[^)]*"(chip|icon:[a-z-]+|logo:\S+)"\)/.test(x));
         html += '<ul' + (social ? ' class="social-links"' : '') + '>' + it.map(x => '<li>' + inline(x) + '</li>').join('') + '</ul>';
       }
       else {
@@ -93,7 +97,7 @@
   function show(md) {
     if (md === shown || !/^# .+/m.test(md)) return false;   // ignore placeholders / errors
     shown = md;
-    box.innerHTML = render(md);
+    box.innerHTML = render(md, box.id === 'about-content' ? '' : box.id.replace('-content', '') + '-');   // ids stay unique across pages
     box.removeAttribute('aria-busy');
     window.dispatchEvent(new Event('about-rendered'));
     return true;

@@ -63,7 +63,7 @@ collaboration, booking
 
 ivopaⴱtutaⵙio (FR/EN)
 
-- [subvert](https://www.subvert.fm/indistinct-voices-over-pa "chip")
+- [Subvert](https://www.subvert.fm/indistinct-voices-over-pa "logo:images/subvert-logo.png")
 - [Instagram](https://www.instagram.com/indistinctvoicesoverpa/ "icon:instagram")
 - [Mastodon](https://mastodon.art/@ivopa "icon:mastodon")
 

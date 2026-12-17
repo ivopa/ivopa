@@ -1813,22 +1813,6 @@ function drawTransmission(now, live) {
 
 /* --- Shared layers --- */
 
-function drawScope() {
-  if (!timeData) return;
-  const y0 = H * 0.9;
-  const amp = H * 0.06;
-  const x0 = Math.round(W * 0.13), x1 = Math.round(W * 0.87);
-  const step = Math.max(1, Math.floor(timeData.length / (x1 - x0)));
-  sctx.beginPath();
-  for (let x = x0, i = 0; x <= x1 && i < timeData.length; x++, i += step) {
-    const y = y0 + ((timeData[i] - 128) / 128) * amp;
-    if (x === x0) sctx.moveTo(x, y); else sctx.lineTo(x, y);
-  }
-  sctx.strokeStyle = ink(0.55);
-  sctx.lineWidth = u;
-  sctx.stroke();
-}
-
 let rmsCache = 0, rmsFrame = -10;
 function rms() {
   if (frame - rmsFrame < 5) return rmsCache;

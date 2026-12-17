@@ -1,5 +1,5 @@
 /* the site */
-Versioning is folders side by side (v1 = repo root, v2 = rooms, v3 = made to be read by robots): bricolage. Newest folder wins.
+Versioning is folders side by side (v1 = repo root, v2 = rooms, v3 = made to be read by robots): c'est du bricolage, assumed. Newest folder wins.
 Hand-written HTML, CSS and JS. No build step for the site itself (tools/build_site.py only writes the static pages and text files).
 Media are streamed from a self-hosted Nextcloud. No cookies, no trackers.
-Last update: 2026-12-16
+Last generated: 2026-12-16
