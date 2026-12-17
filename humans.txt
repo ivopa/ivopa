@@ -1,0 +1,5 @@
+/* the site */
+The repository root is the current site; archive/v1 (plain page), archive/v2 (rooms), archive/ir and archive/room4 are kept for the record. C'est du bricolage, assumed.
+Hand-written HTML, CSS and JS. No build step for the site itself (tools/build_site.py only writes the static pages and text files).
+Media are streamed from a self-hosted Nextcloud. No cookies, no trackers.
+Last generated: 2026-12-17

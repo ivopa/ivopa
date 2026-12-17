@@ -1,16 +1,35 @@
 <!doctype html>
-<html>
+<html lang="en">
     <head>
         <title>[indistinct voices over PA]</title>
         <meta charset="utf-8" />
-        <meta
-            name="viewport"
-            content="width=device-width, initial-scale=1, user-scalable=no"
-        />
-        <link rel="stylesheet" href="assets/css/main.css" />
-        <noscript
-            ><link rel="stylesheet" href="assets/css/noscript.css"
-        /></noscript>
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="description" content="[indistinct voices over PA] - ivopa: releases, audiovisual works, news, ivopa_tv and ivopa_radio." />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content="[indistinct voices over PA]" />
+        <meta property="og:description" content="ivopa: releases, audiovisual works, news, a radio, a tv and a gallery, self-hosted." />
+        <meta name="twitter:card" content="summary" />
+        <link rel="alternate" type="application/atom+xml" title="[indistinct voices over PA] - news" href="feed.xml" />
+        <link rel="alternate" type="text/plain" title="about (plain text)" href="about.txt" />
+        <link rel="alternate" type="text/plain" title="press (plain text)" href="press.txt" />
+        <link rel="alternate" type="text/plain" title="works (plain text)" href="music.txt" />
+        <link rel="author" href="humans.txt" />
+        <link rel="sitemap" type="application/xml" href="sitemap.xml" />
+        <script type="application/ld+json">
+        {"@context":"https://schema.org","@type":"MusicGroup","name":"[indistinct voices over PA]","alternateName":["ivopa","أصوات غير واضحة عبر مكبرات الصوت"],
+         "genre":["electronic","experimental"],
+         "sameAs":["https://indistinctvoices.bandcamp.com","https://www.subvert.fm/indistinct-voices-over-pa","https://www.instagram.com/indistinctvoicesoverpa/","https://mastodon.art/@ivopa"],
+         "album":[{"@type":"MusicAlbum","name":"constant points of data","url":"https://indistinctvoices.bandcamp.com/album/constant-points-of-data"},{"@type":"MusicAlbum","name":"UNREST","url":"https://indistinctvoices.bandcamp.com/album/unrest"},{"@type":"MusicAlbum","name":"From Patterns to Unrest","url":"https://indistinctvoices.bandcamp.com/album/from-patterns-to-unrest-cd"}]}
+        </script>
+        <link rel="icon" href="data:," />
+        <link rel="stylesheet" href="style/fonts.css?v=2">
+        <script>
+            // Never inside itself (an old cached station page could load it in the station frame)
+            if (window.top !== window) window.top.location.replace(location.href);
+        </script>
+        <link rel="stylesheet" href="style/main.css?v=14" />
+        <link rel="stylesheet" href="style/shell.css?v=29" />
+        <noscript><link rel="stylesheet" href="style/noscript.css" /></noscript>
     </head>
     <body class="is-preload">
         <!-- Wrapper -->
@@ -18,885 +37,109 @@
             <!-- Header -->
             <header id="header">
                 <div class="logo">
-                    <!--<span class="icon fa-gem"></span>-->
-                    <!-- <p>[ i ]</p>-->
-                    <img src="images/blink.gif" width="3px" />
+                    <img src="style/blink.gif" width="3" alt="" />
                 </div>
                 <div class="content">
                     <div class="inner">
-                        <!-- <h1>[indistinct voices over PA]</h1>-->
-
-                        <p>
+                        <h1 class="site-title">
                             <a href="https://indistinctvoices.bandcamp.com"
                                 >[indistinct voices over PA]</a
-                            ><br />
-                        </p>
+                            >
+                        </h1>
                     </div>
                 </div>
                 <nav>
                     <ul>
-                        <li><a href="#news">news</a></li>
-                        <li><a href="#works">works</a></li>
                         <li><a href="#about">about</a></li>
-                        <!--<li><a href="#gallery">gallery</a></li> -->
-                        <li><a href="#contact">contact</a></li>
-                        <!--<li><a href="#elements">Elements</a></li> -->
-                    </ul>
+                        <li><a href="#radio" class="station-link" title="ivopa_radio">radio</a></li>
+                        <li><a href="#tv" class="station-link" title="ivopa_tv">tv</a></li>
+                        <li><a href="#gallery" title="ivopa_gallery">gallery</a></li>
+                        </ul>
                 </nav>
             </header>
 
             <!-- Main -->
             <div id="main">
-                <!-- About -->
+
+                <!-- ============ ABOUT: bio, news, works, contact (one section; #news, #works and #contact land inside it) ============
+                     NEWS: add a date under upcoming / past by copying one <li>, newest at the top.
+                     EDIT: bio paragraph(s) in <p>, then one <li> per work below.
+                     Copy an existing <li> and change the link and text.
+                     ================================= -->
+                <article id="press">
+                    <div id="press-content" data-md="QyjL8w94aT6tnLQ" data-local="press.md"><h2 class="major">press</h2></div>
+                    <button type="button" class="close" aria-label="Close (Esc)">close</button>
+                </article>
+
                 <article id="about">
-                    <h2 class="major">about</h2>
-                    <span class="image main"
-                        ><img
-                            src="images/pic01.jpg"
-                            alt="ivopa @ Akousma 2023 - Credit : Caroline Campeau"
-                            title="ivopa @ Akousma 2023 - Credit : Caroline Campeau"
-                    /></span>
-                    <p>
-                        [indistinct voices over PA] brings to light the
-                        underlying rhythmic structures of north african
-                        traditional instruments, such as percussions and flutes,
-                        and treats them with gradual sonic textures, generative
-                        visuals and low-tech audiovisual constructions. The
-                        performance virtually renders the acoustics of physical
-                        locations under threat of alteration or destruction, due
-                        to war or ecological damage. Part digital archiving,
-                        part audiovisual installation, it is a novel and
-                        committed approach to the possibilities of sound design.
-                    </p>
-                    <a
-                        href="https://docs.google.com/presentation/d/e/2PACX-1vTAlK1bFOXYFO9p9kg2nZcnGrSAKvU95yqktC-hzSsNiChVJoZKV-BuoaWeo8eOrN2W2Y_pR1DXRpY1/pub?start=false&loop=false&delayms=3000"
-                        class="button primary"
-                        target="_blank"
-                        >EPK</a
-                    >
-                </article>
-
-                <!-- works -->
-                <article id="works">
-                    <h2 class="major">works</h2>
-                    <span class="image main"
-                        ><img
-                            src="images/pic03.jpg"
-                            alt="[indistinct voices over PA]"
-                            title="[indistinct voices over PA] - UNREST"
-                    /></span>
-                    <div class="inner"></div>
-                    <!--<audio controls>
-                        <source src="audio/balance.mp3" type="audio/mpeg" />
-                    </audio> -->
-                    <!--<hr/>
-                    /abandonwave series (upcoming)
-                    <ul>
-                        <li>
-                            <a href="#"
-                                >[indistinct voices over PA] - Abandonwave I</a
-                            >
-                        </li>
-                        <li>
-                            <a href="#"
-                                >[indistinct voices over PA] - Abandonwave II</a
-                            >
-                        </li>
-                        <li>
-                            <a href="#"
-                                >[indistinct voices over PA] - Abandonwave
-                                III</a
-                            >
-                        </li>
-                        <li>
-                            <a href="#"
-                                >[indistinct voices over PA] - Abandonwave IV</a
-                            >
-                        </li>
-                    </ul>-->
-                    <p style="font-style: italic; font-size: 80%">
-                        "Abandonwave" refers to a genre or style of music or art
-                        characterized by a nostalgic, melancholic, and often
-                        eerie aesthetic that evokes feelings of abandonment,
-                        decay, and lost or forgotten places. It might involve
-                        sounds and visuals that evoke deserted urban landscapes,
-                        desolate buildings, and the passage of time.
-                    </p>
-                    <!-- Goto Mbcr
-                        <ul class>
-                        <li><a href="">Levitating records</a></li>
-                        <li><a href="">An electroacoustic look at turntablism (article) </a></li>
-                        <li><a href="">Visual scratch : Expanding the language of turntablism (research creation) </a></li>
-                        <li><a href="">Archiving the world through synthetic impulse responses (research creation)</a></li>
-                    </ul>-->
-                    /releases
-                    <ul>
-                        <li>
-                            <a
-                                href="https://indistinctvoices.bandcamp.com/album/constant-points-of-data"
-                                >[indistinct voices over PA] - constant points
-                                of data (EP - 2025)</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://indistinctvoices.bandcamp.com/track/pieced-2"
-                                >[indistinct voices over PA] - Pieced (single -
-                                2022)</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://indistinctvoices.bandcamp.com/album/unrest"
-                                >[indistinct voices over PA] - UNREST (EP -
-                                2021)</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://indistinctvoices.bandcamp.com/album/from-patterns-to-unrest-cd"
-                                >[indistinct voices over PA] - From Patterns to
-                                Unrest (CD - 2021)</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://indistinctvoices.bandcamp.com/track/init"
-                                >[indistinct voices over PA] - init (Single -
-                                2020)</a
-                            >
-                        </li>
-                    </ul>
-
-                    /audiovisual works
-                    <ul>
-                        <li>
-                            <a href="https://vimeo.com/812423468"
-                                >CHANNELS, 2022 - media installation</a
-                            >
-                        </li>
-                        <li>
-                            <a href="https://vimeo.com/480990353"
-                                >[indistinct voices over PA] - In Between
-                                (2022)</a
-                            >
-                        </li>
-                        <li>
-                            <a href="https://vimeo.com/482257273"
-                                >[indistinct voices over PA] - The Last Floor
-                                (2021)</a
-                            >
-                        </li>
-                        <li>
-                            <a href="https://vimeo.com/484118781"
-                                >[indistinct voices over PA] - UNREST (2020)</a
-                            >
-                        </li>
-                    </ul>
-                    /remixes & collaborations
-                    <ul>
-                        <li>
-                            <a
-                                href="https://unlog.bandcamp.com/album/scratch-tape-01"
-                                >[indistinct voices over PA] x Jon Rist -
-                                Temple</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://vinu-vinu-music.bandcamp.com/album/exilio-transitorio-remixes"
-                                >viñu-vinu - Once de Septiembre feat. Julián
-                                Muro (ivopa remix)</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://molemachine.bandcamp.com/album/dancing-plague-rework"
-                                >Mole Machine - Split x Power (ivopa
-                                crossover)</a
-                            >
-                        </li>
-                    </ul>
-                    /past works
-                    <ul>
-                        <li>
-                            <a href="https://indistinctvoices.bandcamp.com"
-                                >indistinctvoices.bandcamp.com</a
-                            >
-                        </li>
-                        <li>
-                            <a href="https://www.subvert.fm/indistinct-voices-over-pa"
-                                >subvert.fm/indistinct-voices-over-pa</a
-                            >
-                        </li>
-
-                    </ul>
-                </article>
-
-                <!-- news -->
-                <article id="news">
-                    <h2 class="major">news</h2>
-                    <span class="image main"
-                        ><img src="images/pic02.jpg" alt="ivopa @ patchlab2026 - Credit Kachna Baraniewicz" title="ivopa @ patchlab2026 - Credit Kachna Baraniewicz"
-                    /></span>
-                    <!-- <p>Check the <a href="#contact">contact</a> section for updates</p>
-                    <hr />-->
-                    UPCOMING
-                    <ul>
-                        <li>
-                            <a
-                                href="#contact"
-                                >contact
-                            </a>
-                        </li>
-                    </ul>
-
-                    PAST
-                    <ul>
-                        <li>
-                            <a
-                                href="https://www.cultvr.cymru/events/wax-tailor/"
-                                >17/10/26 : CULTVR LAB Garden - DJ set (Cardiff, Wales)
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="https://en.patchlab.pl/artists/mourad-bncr/"
-                                >16/10/26 : Live A/V @ Patchlab 2026 (Krakow, Poland)
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="https://www.cultvr.cymru/events/crossed-circuits/"
-                                >09/10/26 : Crossed Circuits @ Fulldome UK 2026 - DJ set
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="https://www.facebook.com/events/caserne-26/sillages-3/2625241804539721/"
-                                >16/04/26 : Intersection - Installation @ Sillages (MTL)
-                            </a>
-                        </li>
-                       <!--  <li>
-                            <a href="#">15/02/26 - init 2.0 [EP]</a>
-                        </li>
-                        <li>
-                            <a href="#">01/01/26 - constant points of data [EP]</a>
-                        </li>-->
-                        <li>
-                            <a
-                                href="https://www.facebook.com/mappmtl/posts/-caserne-26-%F0%9D%97%94%F0%9D%97%A8%F0%9D%97%9D%F0%9D%97%A2%F0%9D%97%A8%F0%9D%97%A5%F0%9D%97%97%F0%9D%97%9B%F0%9D%97%A8%F0%9D%97%9C-mapp-x-sillages-open-studio-culture-liquide-bandes-magn%C3%A9t/1285203570276952/"
-                                >22/05/24 : CHANNELS II - Installation @ Sillages (MTL)
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="https://montreal.mutek.org/fr/programmation/performances?date=24.08"
-                                >24/08/24 : Live @ EXPERIENCE 5 - MUTEK25 (MTL)
-                            </a>
-                        </li>
-                        <li>
-                            <a
-                                href="https://tasmeem.qatar.vcu.edu/events/innovative-media-studio-open-studio/"
-                                >02/03/24 : Live @ Tasmeem 2024 (VCU Arts, Doha,
-                                Qatar)</a
-                            >
-                        </li>
-                        <li>
-                            <a href="https://fr.ra.co/events/1815832"
-                                >09/12/23 : Live @ vol. x @ 7 Doigts de la Main
-                                (MTL)</a
-                            >
-                        </li>
-                        <li>
-                            <a
-                                href="https://akousma.ca/Programmation-Akousma-19"
-                                >18/10/23 : Live @ Usine C - Akousma 19 -
-                                (MTL)</a
-                            >
-                        </li>
-                        <li>
-                            <a href="#"
-                                >01/09/23 : CHANNELS - Installation @ FME 2023 -
-                                (Rouyn)</a
-                            >
-                        </li>
-                        <li>
-                            <a href="#"
-                                >23/08/23 : CHANNELS  - Installation @ Sillages (MTL)</a
-                            >
-                        </li>
-
-                   <!-- <li>
-                        <a href="#">27/10/22 - Pieced [single]</a>
-                    </li>
-                    <li>
-                        <a href="#">01/10/21 - Viñu-Vinu ft. J. Muro - Once de Septiembre [remix]</a>
-                    </li>
-                    <li>
-                        <a href="#">05/03/21 - FROM PATTERNS TO UNREST (CD)</a>
-                    </li>                    <li>
-                        <a href="#">01/01/21 - UNREST [EP]</a>
-                       </li>                    <li>
-                        <a href="#">05/07/19 - Indistinct voices over PA [EP]</a>
-                    </li>-->
-
-                    <li>
-                        <a href="#works">Past works > </a>
-                    </li>
- </ul>
-                </article>
-
-                <!-- About -->
-                <article id="gallery">
-                    <h2 class="major">gallery</h2>
-                    <p>
-                        Lorem ipsum dolor sit amet, consectetur et adipiscing
-                        elit. Praesent eleifend dignissim arcu, at eleifend
-                        sapien imperdiet ac. Aliquam erat volutpat.
-                    </p>
-                    <span class="image main"
-                        ><img
-                            src="images/gallery/fulls/01.jpg"
-                            alt="Credit : @mouradbncr"
-                            title="Credit : @mouradbncr"
-                    /></span>
-                    <span class="image main"
-                        ><img
-                            src="images/gallery/fulls/02.jpg"
-                            alt="Credit : @mouradbncr"
-                            title="Credit : @mouradbncr"
-                    /></span>
-                    <span class="image main"
-                        ><img
-                            src="images/gallery/fulls/03.jpg"
-                            alt="Credit : @mouradbncr"
-                            title="Credit : @mouradbncr"
-                    /></span>
-                    <p>
-                        "She knows, now, absolutely, hearing the white noise
-                        that is London, that Damien's theory of jet lag is
-                        correct: that her mortal soul is leagues behind her,
-                        being reeled in on some ghostly umbilical down the
-                        vanished wake of the plane that brought her here,
-                        hundreds of thousands of feet above the Atlantic. Souls
-                        can't move that quickly, and are left behind, and must
-                        be awaited, upon arrival, like lost luggage * William
-                        Gibson, Pattern Recognition (2003)
-                    </p>
-                    <span class="image main"
-                        ><img
-                            src="images/gallery/fulls/04.jpg"
-                            alt="Credit : @mouradbncr"
-                            title="Credit : @mouradbncr"
-                    /></span>
-                    <span class="image main"
-                        ><img
-                            src="images/gallery/fulls/05.jpg"
-                            alt="Credit : @mouradbncr"
-                            title="Credit : @mouradbncr"
-                    /></span>
-                    <span class="image main"
-                        ><img
-                            src="images/gallery/fulls/06.jpg"
-                            alt="Credit : @mouradbncr"
-                            title="Credit : @mouradbncr"
-                    /></span>
-
-                    <a
-                        href="https://docs.google.com/presentation/d/1se1R_AxRMg5ACIsyOryaIKkbqZpDDR_cF5x61xANOok/edit?usp=sharing"
-                        class="button primary"
-                        target="_blank"
-                        >IG</a
-                    >
-                </article>
-
-                <!-- Contact -->
-                <article id="contact">
-                    <h2 class="major">contact</h2>
-                    <p>collaboration, booking</p>
-                    <p>ivopaⴱtutaⵙio (FR/EN)</p>
-                    <!--
-                    <form method="post" action="#">
-                        <div class="fields">
-                            <div class="field half">
-                                <label for="name">Name</label>
-                                <input type="text" name="name" id="name" />
-                            </div>
-                            <div class="field half">
-                                <label for="email">Email</label>
-                                <input type="text" name="email" id="email" />
-                            </div>
-                            <div class="field">
-                                <label for="about-field">Subject :</label>
-                                <select name="about-field" id="about-field">
-                                    <option value="">-</option>
-                                    <option value="1">Licensing - Sync</option>
-                                    <option value="1">Booking - PR</option>
-                                    <option value="1">Collaboration</option>
-                                    <option value="1">Newsletter</option>
-                                    <option value="1">Other</option>
-                                </select>
-                            </div>
-                            <div class="field half">
-                                <input
-                                    type="checkbox"
-                                    id="demo-copy"
-                                    name="demo-copy"
-                                />
-                                <label for="demo-copy"
-                                    >Email me a copy</label
-                                >
-                            </div>
-                            <div class="field half">
-                                <input
-                                    type="checkbox"
-                                    id="demo-human"
-                                    name="demo-human"
-                                    checked
-                                />
-                                <label for="demo-human">Not a robot</label>
-                            </div>
-                            <div class="field">
-                                <label for="message">Message</label>
-                                <textarea
-                                    name="message"
-                                    id="message"
-                                    rows="4"
-                                ></textarea>
-                            </div>
-                        </div>
-                        <ul class="actions">
-                            <li>
-                                <input
-                                    type="submit"
-                                    value="Send Message"
-                                    class="primary"
-                                />
-                            </li>
-                            <li><input type="reset" value="Reset" /></li>
-                        </ul>
-                    </form>
-                    <ul class="icons">
-                        <li>
-                            <a href="#" class="icon brands fa-twitter"
-                                ><span class="label">Twitter</span></a
-                            >
-                        </li>
-                        <li>
-                            <a href="#" class="icon brands fa-facebook-f"
-                                ><span class="label">Facebook</span></a
-                            >
-                        </li>
-                        <li>
-                            <a href="#" class="icon brands fa-instagram"
-                                ><span class="label">Instagram</span></a
-                            >
-                        </li>
-                        <li>
-                            <a href="#" class="icon brands fa-github"
-                                ><span class="label">GitHub</span></a
-                            >
-                        </li>
-                    </ul>
-                    <p>
-                        Note : If you wish to subscribe to news, just know this is done manually.
-                        I don't spam or use newletter services such as Mailchimp (which apparently now <a href="https://accounts-help.intuit.com/app/intuit/2363481">belongs to Intuit</a>).
-                    </p>
-                     -->
-                </article>
-
-                <!-- Elements -->
-                <article id="elements">
-                    <h2 class="major">elements</h2>
-
-                    <section>
-                        <h3 class="major">Text</h3>
-                        <p>
-                            This is <b>bold</b> and this is
-                            <strong>strong</strong>. This is <i>italic</i> and
-                            this is <em>emphasized</em>. This is
-                            <sup>superscript</sup> text and this is
-                            <sub>subscript</sub> text. This is
-                            <u>underlined</u> and this is code:
-                            <code>for (;;) { ... }</code>. Finally,
-                            <a href="#">this is a link</a>.
-                        </p>
-                        <hr />
-                        <h2>Heading Level 2</h2>
-                        <h3>Heading Level 3</h3>
-                        <h4>Heading Level 4</h4>
-                        <h5>Heading Level 5</h5>
-                        <h6>Heading Level 6</h6>
-                        <hr />
-                        <h4>Blockquote</h4>
-                        <blockquote>
-                            Fringilla nisl. Donec accumsan interdum nisi, quis
-                            tincidunt felis sagittis eget tempus euismod.
-                            Vestibulum ante ipsum primis in faucibus vestibulum.
-                            Blandit adipiscing eu felis iaculis volutpat ac
-                            adipiscing accumsan faucibus. Vestibulum ante ipsum
-                            primis in faucibus lorem ipsum dolor sit amet nullam
-                            adipiscing eu felis.
-                        </blockquote>
-                        <h4>Preformatted</h4>
-                        <pre><code>i = 0;
-
-while (!deck.isInOrder()) {
-    print 'Iteration ' + i;
-    deck.shuffle();
-    i++;
-}
-
-print 'It took ' + i + ' iterations to sort the deck.';</code></pre>
-                    </section>
-
-                    <section>
-                        <h3 class="major">Lists</h3>
-
-                        <h4>Unordered</h4>
-                        <ul>
-                            <li>Dolor pulvinar etiam.</li>
-                            <li>Sagittis adipiscing.</li>
-                            <li>Felis enim feugiat.</li>
-                        </ul>
-
-                        <h4>Alternate</h4>
-                        <ul class="alt">
-                            <li>Dolor pulvinar etiam.</li>
-                            <li>Sagittis adipiscing.</li>
-                            <li>Felis enim feugiat.</li>
-                        </ul>
-
-                        <h4>Ordered</h4>
-                        <ol>
-                            <li>Dolor pulvinar etiam.</li>
-                            <li>Etiam vel felis viverra.</li>
-                            <li>Felis enim feugiat.</li>
-                            <li>Dolor pulvinar etiam.</li>
-                            <li>Etiam vel felis lorem.</li>
-                            <li>Felis enim et feugiat.</li>
-                        </ol>
-                        <h4>Icons</h4>
-                        <ul class="icons">
-                            <li>
-                                <a href="#" class="icon brands fa-twitter"
-                                    ><span class="label">Twitter</span></a
-                                >
-                            </li>
-                            <li>
-                                <a href="#" class="icon brands fa-facebook-f"
-                                    ><span class="label">Facebook</span></a
-                                >
-                            </li>
-                            <li>
-                                <a href="#" class="icon brands fa-instagram"
-                                    ><span class="label">Instagram</span></a
-                                >
-                            </li>
-                            <li>
-                                <a href="#" class="icon brands fa-github"
-                                    ><span class="label">Github</span></a
-                                >
-                            </li>
-                        </ul>
-
-                        <h4>Actions</h4>
-                        <ul class="actions">
-                            <li>
-                                <a href="#" class="button primary">Default</a>
-                            </li>
-                            <li><a href="#" class="button">Default</a></li>
-                        </ul>
-                        <ul class="actions stacked">
-                            <li>
-                                <a href="#" class="button primary">Default</a>
-                            </li>
-                            <li><a href="#" class="button">Default</a></li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h3 class="major">Table</h3>
-                        <h4>Default</h4>
-                        <div class="table-wrapper">
-                            <table>
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                        <th>Price</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Item One</td>
-                                        <td>
-                                            Ante turpis integer aliquet
-                                            porttitor.
-                                        </td>
-                                        <td>29.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Two</td>
-                                        <td>
-                                            Vis ac commodo adipiscing arcu
-                                            aliquet.
-                                        </td>
-                                        <td>19.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Three</td>
-                                        <td>
-                                            Morbi faucibus arcu accumsan lorem.
-                                        </td>
-                                        <td>29.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Four</td>
-                                        <td>
-                                            Vitae integer tempus condimentum.
-                                        </td>
-                                        <td>19.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Five</td>
-                                        <td>
-                                            Ante turpis integer aliquet
-                                            porttitor.
-                                        </td>
-                                        <td>29.99</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="2"></td>
-                                        <td>100.00</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-
-                        <h4>Alternate</h4>
-                        <div class="table-wrapper">
-                            <table class="alt">
-                                <thead>
-                                    <tr>
-                                        <th>Name</th>
-                                        <th>Description</th>
-                                        <th>Price</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td>Item One</td>
-                                        <td>
-                                            Ante turpis integer aliquet
-                                            porttitor.
-                                        </td>
-                                        <td>29.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Two</td>
-                                        <td>
-                                            Vis ac commodo adipiscing arcu
-                                            aliquet.
-                                        </td>
-                                        <td>19.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Three</td>
-                                        <td>
-                                            Morbi faucibus arcu accumsan lorem.
-                                        </td>
-                                        <td>29.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Four</td>
-                                        <td>
-                                            Vitae integer tempus condimentum.
-                                        </td>
-                                        <td>19.99</td>
-                                    </tr>
-                                    <tr>
-                                        <td>Item Five</td>
-                                        <td>
-                                            Ante turpis integer aliquet
-                                            porttitor.
-                                        </td>
-                                        <td>29.99</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot>
-                                    <tr>
-                                        <td colspan="2"></td>
-                                        <td>100.00</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </section>
-
-                    <section>
-                        <h3 class="major">Buttons</h3>
-                        <ul class="actions">
-                            <li>
-                                <a href="#" class="button primary">Primary</a>
-                            </li>
-                            <li><a href="#" class="button">Default</a></li>
-                        </ul>
-                        <ul class="actions">
-                            <li><a href="#" class="button">Default</a></li>
-                            <li><a href="#" class="button small">Small</a></li>
-                        </ul>
-                        <ul class="actions">
-                            <li>
-                                <a
-                                    href="#"
-                                    class="button primary icon solid fa-download"
-                                    >Icon</a
-                                >
-                            </li>
-                            <li>
-                                <a
-                                    href="#"
-                                    class="button icon solid fa-download"
-                                    >Icon</a
-                                >
-                            </li>
-                        </ul>
-                        <ul class="actions">
-                            <li>
-                                <span class="button primary disabled"
-                                    >Disabled</span
-                                >
-                            </li>
-                            <li>
-                                <span class="button disabled">Disabled</span>
-                            </li>
-                        </ul>
-                    </section>
-
-                    <section>
-                        <h3 class="major">Form</h3>
-                        <form method="post" action="#">
-                            <div class="fields">
-                                <div class="field half">
-                                    <label for="demo-name">Name</label>
-                                    <input
-                                        type="text"
-                                        name="demo-name"
-                                        id="demo-name"
-                                        value=""
-                                        placeholder="Jane Doe"
-                                    />
-                                </div>
-                                <div class="field half">
-                                    <label for="demo-email">Email</label>
-                                    <input
-                                        type="email"
-                                        name="demo-email"
-                                        id="demo-email"
-                                        value=""
-                                        placeholder="jane@untitled.tld"
-                                    />
-                                </div>
-                                <div class="field">
-                                    <label for="demo-category">Category</label>
-                                    <select
-                                        name="demo-category"
-                                        id="demo-category"
-                                    >
-                                        <option value="">-</option>
-                                        <option value="1">Manufacturing</option>
-                                        <option value="1">Shipping</option>
-                                        <option value="1">
-                                            Administration
-                                        </option>
-                                        <option value="1">
-                                            Human Resources
-                                        </option>
-                                    </select>
-                                </div>
-                                <div class="field half">
-                                    <input
-                                        type="radio"
-                                        id="demo-priority-low"
-                                        name="demo-priority"
-                                        checked
-                                    />
-                                    <label for="demo-priority-low">Low</label>
-                                </div>
-                                <div class="field half">
-                                    <input
-                                        type="radio"
-                                        id="demo-priority-high"
-                                        name="demo-priority"
-                                    />
-                                    <label for="demo-priority-high">High</label>
-                                </div>
-                                <div class="field half">
-                                    <input
-                                        type="checkbox"
-                                        id="demo-copy"
-                                        name="demo-copy"
-                                    />
-                                    <label for="demo-copy"
-                                        >Email me a copy</label
-                                    >
-                                </div>
-                                <div class="field half">
-                                    <input
-                                        type="checkbox"
-                                        id="demo-human"
-                                        name="demo-human"
-                                        checked
-                                    />
-                                    <label for="demo-human">Not a robot</label>
-                                </div>
-                                <div class="field">
-                                    <label for="demo-message">Message</label>
-                                    <textarea
-                                        name="demo-message"
-                                        id="demo-message"
-                                        placeholder="Enter your message"
-                                        rows="6"
-                                    ></textarea>
-                                </div>
-                            </div>
-                            <ul class="actions">
-                                <li>
-                                    <input
-                                        type="submit"
-                                        value="Send Message"
-                                        class="primary"
-                                    />
-                                </li>
-                                <li><input type="reset" value="Reset" /></li>
-                            </ul>
-                        </form>
-                    </section>
+                    <div id="about-content" data-md="i2ostZocBRHnH8q" data-local="about.md"><h2 class="major">about</h2></div>
+                    <button type="button" class="close" aria-label="Close (Esc)">close</button>
                 </article>
             </div>
 
-            <!-- Footer -->
-            <footer id="footer">
-                <p title="[أصوات غير واضحة عبر مكبرات الصوت]" class="copyright">
-                    © - [indistinct voices over PA]
-                </p>
-            </footer>
         </div>
 
-        <!--GAME -->
+        <!-- Footer: on every page (home, sections, stations, gallery) -->
+        <footer id="footer" class="site-footer">
+            <div class="footer-panel" id="footer-panel">
+                <p title="[أصوات غير واضحة عبر مكبرات الصوت]" class="copyright">© - [indistinct voices over PA]</p>
+                <ul class="footer-links">
+                    <li><a href="#press" class="social-text">press</a></li>
+                    <li><a href="https://www.subvert.fm/indistinct-voices-over-pa" target="_blank" rel="noopener noreferrer" class="social-logo" title="Subvert"><img src="images/subvert-logo.png" alt="Subvert" height="22" decoding="async"></a></li>
+                    <li><a href="https://www.instagram.com/indistinctvoicesoverpa/" target="_blank" rel="noopener noreferrer" title="Instagram" class="icon brands fa-instagram"><span class="label">Instagram</span></a></li>
+                    <li><a href="https://mastodon.art/@ivopa" target="_blank" rel="me noopener noreferrer" title="Mastodon" class="icon brands fa-mastodon"><span class="label">Mastodon</span></a></li>
+                </ul>
+                <p class="credits">
+                        built with: design based on <a href="https://html5up.net/dimension" target="_blank" rel="noopener noreferrer">Dimension</a> by HTML5 UP (CC BY 3.0) ·
+                        type: <a href="https://fonts.google.com/specimen/Inter" target="_blank" rel="noopener noreferrer">Inter</a> by Rasmus Andersson (SIL OFL 1.1) ·
+                        gallery depth: <a href="https://github.com/DepthAnything/Depth-Anything-V2" target="_blank" rel="noopener noreferrer">Depth Anything V2 Small</a> (Apache-2.0),
+                        run with <a href="https://github.com/huggingface/transformers.js" target="_blank" rel="noopener noreferrer">Transformers.js</a> (Apache-2.0)
+                        and <a href="https://onnxruntime.ai" target="_blank" rel="noopener noreferrer">ONNX Runtime Web</a> (MIT) ·
+                        icons: <a href="https://fontawesome.com" target="_blank" rel="noopener noreferrer">Font Awesome Free</a> (CC BY 4.0 / SIL OFL 1.1) ·
+                        files served by <a href="https://nextcloud.com" target="_blank" rel="noopener noreferrer">Nextcloud</a> (AGPL-3.0)
+                </p>
+            </div>
+            <button type="button" class="footer-glyph" aria-expanded="false" aria-controls="footer-panel" title="credits &amp; links">
+                <svg class="cube" viewBox="-14 -14 28 28" width="28" height="28" aria-hidden="true"></svg>
+                <span class="label">Credits and links</span>
+            </button>
+        </footer>
+
+        <!-- Section menu (every section); #tv, #radio, #gallery are iframes added by shell_script.js -->
+        <div id="station-view">
+            <nav class="station-nav" aria-label="[indistinct voices over PA]">
+                <a class="station-home" href="#" title="[indistinct voices over PA]"><img src="style/blink.gif" width="3" alt="home" /></a>
+                <ul>
+                    <li><a href="#about">about</a></li>
+                    <li><a href="#radio">radio</a></li>
+                    <li><a href="#tv">tv</a></li>
+                    <li><a href="#gallery">gallery</a></li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Play bar: the running station keeps playing while the articles are read -->
+        <div id="playbar" role="region" aria-label="now playing" hidden>
+            <button id="pb-screen" title="Open the station">open</button>
+            <div class="pb-info">
+                <div id="pb-station">-</div>
+                <div id="pb-title">-</div>
+            </div>
+            <div class="pb-btns">
+                <button id="pb-pause" title="Pause / play [P]">pause</button>
+                <button id="pb-next" title="Next [N]">next</button>
+                <button id="pb-mute" title="Mute [M]">mute</button>
+                <button id="pb-off" title="Turn the station off">off</button>
+            </div>
+        </div>
 
         <!-- BG -->
         <div id="bg"></div>
 
         <!-- Scripts -->
-        <script src="assets/js/jquery.min.js"></script>
-        <script src="assets/js/browser.min.js"></script>
-        <script src="assets/js/breakpoints.min.js"></script>
-        <script src="assets/js/util.js"></script>
-        <script src="assets/js/main.js"></script>
+        <script src="script/about.js?v=4"></script>
+        <script src="script/index_script.js?v=19"></script>
+        <script src="script/shell_script.js?v=26"></script>
+        <script src="script/eyes.js?v=3"></script>
     </body>
 </html>

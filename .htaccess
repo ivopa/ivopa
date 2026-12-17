@@ -1,0 +1,38 @@
+# Starting point for Apache. GitHub Pages ignores this file and cannot set
+# custom headers. Publish a clean copy of the site: this repo also holds
+# .git/, authoring files and archive/ trees that are not site content.
+
+Options -Indexes
+
+# dotfiles and VCS metadata (.git, .gitignore, .DS_Store, ...)
+<IfModule mod_authz_core.c>
+  <FilesMatch "^\.">
+    Require all denied
+  </FilesMatch>
+</IfModule>
+RedirectMatch 404 ^/\.git(/|$)
+
+# authoring and archive trees are not served
+RedirectMatch 404 ^/(tools|archive)(/|$)
+<FilesMatch "\.(py|md)$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  Header set X-Frame-Options "SAMEORIGIN"
+  Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
+
+  # The four hashes are the small inline frame-guard scripts in index.html,
+  # radio.html, tv.html and gallery.html. Regenerate them if those change:
+  #   python3 -c "import re,hashlib,base64;print([base64.b64encode(hashlib.sha256(m.encode()).digest()).decode() for f in ['index.html','radio.html','tv.html','gallery.html'] for m in re.findall(r'<script>\\n(.*?)</script>',open(f).read(),re.S)])"
+  Header set Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-oIGvhqYdumcmQjPLZAfstuIM6cvdxEGiVUJDxiogVHs=' 'sha256-4mtOEg4BKyLZ+uVyru9rCIuOznZ12zHFrVc9tpZ843U=' 'sha256-JYnH2OT4JOmzJhtI8+xuhoYYQEArgb3Q5nuRSgfk+gg=' 'sha256-hnQGXa9Rgl2HAvbDUs9z4cWyENoJctZlj7amKKMMtkI='; style-src 'self' 'unsafe-inline'; img-src 'self' https://n3xt.unlog.ca data: blob:; media-src 'self' https://n3xt.unlog.ca blob:; font-src 'self'; connect-src 'self' https://n3xt.unlog.ca https://cdn.jsdelivr.net https://huggingface.co https://*.hf.co; frame-src 'self'; upgrade-insecure-requests"
+
+  <FilesMatch "\.(css|js|woff2?|gif|png|jpg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
