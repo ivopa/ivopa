@@ -1,20 +1,16 @@
 time: 4
 
 #index
-Ce site est une archive du projet [indistinct voices over PA]
-Suivez le menu
+Archive du projet [indistinct voices over PA]
+Suivez le menu, tout va bien se passer
 
 #radio
-Tous les morceaux présents dans cette librairie ont été composés
-entre 2011 et 2026. Ceci n'est pas une plateforme de streaming
-seulement un serveuru Nextcloud.
-Utilisez KEEP comme marque page, ou encore
-REQUEST pour accéder aux fichiers sauvegardés.
+Archive sonore (2009 - 2027)
+Utilisez KEEP comme marque page, ou REQUEST pour demander l'accès aux fichiers sauvegardés.
 
 #tv
-Oeuvres audiovisuelles, installations, captations de live
-mais aussi quelquesextraits de films, 
-sessions de pratique et tests divers
+Archive A/V : oeuvres et essais vidéo, installations, 
+captations de live, extraits de films, sessions de pratique...
 
 #gallery
 Galerie photos
