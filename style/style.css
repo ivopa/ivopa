@@ -612,9 +612,9 @@ html.mini .station-title { display: none; }
 html.mini .station-page { border: 0; padding: 0; width: 100vw; }
 html.mini .station { height: 100vh; }
 
-/* hide info + about: side by side, top-right of the picture */
+/* visual + hide info + about: side by side, top-right of the picture */
 .viz-tools { position: absolute; top: 14px; right: 14px; z-index: 20; display: flex; gap: 8px; }
-.viz-tools #toggle-sidebar, .viz-tools #explain-btn { position: static; }
+.viz-tools #cycle-vis-btn, .viz-tools #toggle-sidebar, .viz-tools #explain-btn { position: static; }
 html.mini .viz-tools { display: none; }
 
 /* White buttons: black, bold text, even when disabled */
@@ -622,9 +622,9 @@ html.mini .viz-tools { display: none; }
 .action-row.invert .action-btn:disabled { cursor: not-allowed; }
 #explain-btn.on { color: #000; font-weight: 700; }
 
-/* hide info / about: grey, so they read as buttons over the dark picture */
-#toggle-sidebar, #explain-btn { background: rgba(70, 74, 78, 0.92); }
-#toggle-sidebar:hover, #explain-btn:hover { background: rgba(95, 99, 103, 0.95); }
+/* visual / hide info / about: grey, so they read as buttons over the dark picture */
+#cycle-vis-btn, #toggle-sidebar, #explain-btn { background: rgba(70, 74, 78, 0.92); }
+#cycle-vis-btn:hover, #toggle-sidebar:hover, #explain-btn:hover { background: rgba(95, 99, 103, 0.95); }
 #explain-btn.on { background: #fff; }
 
 /* Easter egg: two distant eyes inside the picture (script/eyes.js) */

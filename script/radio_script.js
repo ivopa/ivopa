@@ -749,7 +749,6 @@ function finishFadeOut(deck) {
 
 function advance(manual) {
   if (!playlist.length) return;
-  const hadTrack = !!currentTrack;
   const outgoing = decks[active];
   const incoming = decks[1 - active];
   outgoing.handedOff = true;
@@ -764,11 +763,6 @@ function advance(manual) {
   currentTrack = playlist[idx];
   currentMeta = null;
   resetBpm();
-  if (autoVis && hadTrack && visMode !== TX) { // never cuts the transmission short
-    let m;
-    do { m = 1 + Math.floor(Math.random() * (VIS_NAMES.length - 1)); } while (m === visMode); // all but the transmission
-    visMode = m;
-  }
   logLine('>> ' + clock() + ' ' + (manual ? 'SKIP' : 'NEXT') + ' ' + baseTitle(currentTrack), 'event');
   tuning = incoming.el.readyState < 3;
   keepBtn.disabled = requestBtn.disabled = false;
@@ -1007,6 +1001,10 @@ function toggleExplain() {
 }
 explainBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleExplain(); });
 
+// Visual switch button (same action as [O]); during "about" it follows the transmission to the next visual
+const cycleBtn = document.getElementById('cycle-vis-btn');
+cycleBtn.addEventListener('click', (e) => { e.stopPropagation(); cycleVis(); });
+
 // Touch controls: each button replays its keyboard shortcut
 document.querySelectorAll('[data-key]').forEach(b => b.addEventListener('click', (e) => {
   e.stopPropagation();
@@ -1060,7 +1058,7 @@ let W = 480, H = BASE_H, u = 1;
 // Canvas resolution follows the screen, capped: phones (touch, often 3x density) draw at most 540 lines
 const MAX_LINES = matchMedia('(pointer: coarse)').matches ? 540 : 1440;
 let visMode = TX; // the radio opens on the transmission, once, then moves on to the flow field
-let autoVis = true; // a new visual on every track change
+let autoVis = false; // visual changes only on request (top button or [O]); never on track change
 
 let freqData = null;
 let timeData = null;
