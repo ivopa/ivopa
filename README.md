@@ -5,7 +5,7 @@
 this repository holds the website of **[indistinct voices over PA]** (ivopa),
 an audiovisual project by Mourad Bncr.
 
-it is kept here for archival purposes. the project is private; the site ispublic, the repository is a record. if you found it, you are welcome to look around.
+it is kept here for archival purposes. the project is private; the site is public, the repository is a record. if you found it, you are welcome to look around.
 
 ---
 
@@ -68,37 +68,47 @@ reduced motion.
 there is no real versioning here, just folders side by side, because the
 project is not mature enough for tags and releases yet. so, honestly:
 
-- the repository root: v1, the plain page. kept as it was back in 2025.
-- `v2/`: introduces the rooms (radio, tv, gallery, about).
-- `v3/`: the same, plus an attempt to talk to robots: one static page per
-  work and per event, plain-text versions of about / press / works, a sitemap,
-  an atom feed, json-ld. same site, more doors.
+- the repository root: the current site. v3 in everything but name: the
+  rooms, plus an attempt to talk to robots — one static page per work and per
+  event, plain-text versions of about / press / works, a sitemap, an atom feed,
+  json-ld. same site, more doors.
+- `archive/v1/`: the plain page, kept as it was back in 2025.
+- `archive/v2/`: introduces the rooms (radio, tv, gallery, about).
+- `archive/ir/`: an impulse-response study.
+- `archive/room4/`: an old webgl experiment.
 
-on bricole. if you are reading this later: the newest folder is
-the one to trust, the older ones are there for the archive.
+on bricole. if you are reading this later: the root is the one to trust,
+the folders under archive/ are there for the record.
 
 ## layout of the repository
 
 ```
-v2/, v3/             the site (v3 is the newest, see above)
-  index.html         home, about, menus, play bar, footer
-  radio.html         ivopa_radio
-  tv.html            ivopa_tv
-  gallery.html       ivopa_gallery
-  script/            one script per page, the shell that keeps stations alive,
-                     station_common.js (shared by radio and tv), and a few small helpers
-  style/             main.css (template), shell.css (page), style.css (stations)
-  images/            the few images the page itself uses
-archive/ir/          ivopa_ir, an impulse-response study, taken out of the served folders
-index.html, assets/  the previous version of the site, kept as it was
+.                      the current site, served from here
+  index.html           home, about, menus, play bar, footer
+  radio.html           ivopa_radio
+  tv.html              ivopa_tv
+  gallery.html         ivopa_gallery
+  script/              one script per page, the shell that keeps stations alive,
+                       station_common.js (shared by radio and tv), and small helpers
+  style/               main.css (template), shell.css (page), style.css (stations),
+                       fonts/inter (self-hosted woff2)
+  images/              the few images the page itself uses
+  about.md, press.md   source of the about / press texts
+  about.txt, press.txt plain-text versions, linked as alternates
+  music.txt            plain-text list of works
+  feed.xml, sitemap.xml, humans.txt
+  news/, works/        one static page per event / per release
+  tools/build_site.py  regenerates the text files, static pages and feeds
+archive/v1/            the plain page, as it was
+archive/v2/            the rooms-era snapshot
+archive/ir/, room4/    old experiments, not served
 ```
 
 ## running it
 
-it is a static site: any web server will do.
+it is a static site: any web server will do. serve the repository root.
 
 ```
-cd v2
 python3 -m http.server
 ```
 
@@ -128,7 +138,23 @@ location ~* \.(css|js|woff2?|gif|png|jpg)$ { add_header Cache-Control "public, m
 location ~* \.html$ { add_header Cache-Control "no-cache"; }
 ```
 
-github pages does not allow custom headers (it caches for ten minutes).
+github pages does not allow custom headers (it caches for ten minutes). `.htaccess`
+here is a starting point for apache, not something pages reads.
+
+## serving it safely
+
+the site is public; the repository is not a publishing bundle. if you serve
+this folder yourself, point the web server at a clean copy that leaves out
+`.git/`, `.gitignore`, `tools/` and `archive/`, deny dotfiles, and switch off
+directory listings. the `.htaccess` at the root is a starting point; it also
+sets basic security headers and a content-security-policy whose four hashes
+cover the small inline frame-guard scripts. regenerate those hashes if you
+edit them. github pages ignores the file and cannot set custom headers.
+
+the nextcloud links are **public share tokens**, not credentials. they are in
+the page source by design: anyone who reads it can list and download what is
+in those folders, including photo metadata. never put a private file in one
+of those shares. there are no api keys or passwords in this repository.
 
 ## credits
 

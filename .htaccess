@@ -15,7 +15,18 @@ RedirectMatch 404 ^/\.git(/|$)
 # authoring and archive trees are not served
 RedirectMatch 404 ^/(tools|archive)(/|$)
 <FilesMatch "\.(py|md)$">
-  Require all denied
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+</FilesMatch>
+# subtitles.md/.txt are public content fetched by the shell
+<FilesMatch "^subtitles\.(md|txt)$">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+  <IfModule mod_headers.c>
+    Header set Cache-Control "no-cache, no-store, must-revalidate"
+  </IfModule>
 </FilesMatch>
 
 <IfModule mod_headers.c>

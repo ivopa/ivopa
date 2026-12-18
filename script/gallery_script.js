@@ -845,10 +845,19 @@ wrapper.addEventListener('dblclick', () => { clearTimeout(tapTimer); toggleFulls
 window.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
   if ((e.code === 'Space' || e.code === 'Enter') && e.target.closest?.('button, a, input, select, textarea')) return; // let focused controls work
+  // Menu navigation (1-4 sections, 5 press). Forward to parent shell when embedded.
+  const menu = { Digit1: 'radio', Digit2: 'tv', Digit3: 'gallery', Digit4: 'about', Digit5: 'press',
+                 Numpad1: 'radio', Numpad2: 'tv', Numpad3: 'gallery', Numpad4: 'about', Numpad5: 'press' };
+  const dest = menu[e.code];
+  if (dest) {
+    e.preventDefault();
+    if (window.top !== window) parent.postMessage({ ivopa: true, type: 'nav', to: dest }, location.origin);
+    else location.hash = dest;
+    return;
+  }
   const act = {
     ArrowRight: () => go(index + 1), Space: randomPhoto, ArrowLeft: () => go(index - 1),
-    KeyP: togglePause, KeyI: toggleSidebar, KeyF: toggleFullscreen,
-    Digit1: () => setMode(0), Digit2: () => setMode(1), Digit3: () => setMode(2)
+    KeyP: togglePause, KeyI: toggleSidebar, KeyF: toggleFullscreen
   }[e.code];
   if (act) { e.preventDefault(); act(); }
 });

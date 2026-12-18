@@ -28,7 +28,7 @@
             if (window.top !== window) window.top.location.replace(location.href);
         </script>
         <link rel="stylesheet" href="style/main.css?v=14" />
-        <link rel="stylesheet" href="style/shell.css?v=29" />
+        <link rel="stylesheet" href="style/shell.css?v=33" />
         <noscript><link rel="stylesheet" href="style/noscript.css" /></noscript>
     </head>
     <body class="is-preload">
@@ -50,11 +50,11 @@
                 </div>
                 <nav>
                     <ul>
-                        <li><a href="#about">about</a></li>
                         <li><a href="#radio" class="station-link" title="ivopa_radio">radio</a></li>
                         <li><a href="#tv" class="station-link" title="ivopa_tv">tv</a></li>
                         <li><a href="#gallery" title="ivopa_gallery">gallery</a></li>
-                        </ul>
+                        <li><a href="#about">about</a></li>
+                    </ul>
                 </nav>
             </header>
 
@@ -110,13 +110,15 @@
             <nav class="station-nav" aria-label="[indistinct voices over PA]">
                 <a class="station-home" href="#" title="[indistinct voices over PA]"><img src="style/blink.gif" width="3" alt="home" /></a>
                 <ul>
-                    <li><a href="#about">about</a></li>
                     <li><a href="#radio">radio</a></li>
                     <li><a href="#tv">tv</a></li>
                     <li><a href="#gallery">gallery</a></li>
+                    <li><a href="#about">about</a></li>
                 </ul>
             </nav>
         </div>
+
+        <div id="page-subtitle" class="page-subtitle" aria-live="polite"></div>
 
         <!-- Play bar: the running station keeps playing while the articles are read -->
         <div id="playbar" role="region" aria-label="now playing" hidden>
@@ -139,7 +141,7 @@
         <!-- Scripts -->
         <script src="script/about.js?v=4"></script>
         <script src="script/index_script.js?v=19"></script>
-        <script src="script/shell_script.js?v=26"></script>
+        <script src="script/shell_script.js?v=40"></script>
         <script src="script/eyes.js?v=3"></script>
     </body>
 </html>

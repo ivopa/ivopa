@@ -33,9 +33,24 @@
 
   // [T] switches station through the page (its menu and play bar follow)
   window.addEventListener('keydown', e => {
-    if (e.code !== 'KeyT' || e.metaKey || e.ctrlKey || e.altKey) return;
-    e.stopImmediatePropagation();
-    toParent({ type: 'switch', to: other });
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const tag = (e.target.tagName || '').toUpperCase();
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || e.target.isContentEditable) return;
+    if (e.code === 'KeyT') {
+      e.stopImmediatePropagation();
+      toParent({ type: 'switch', to: other });
+      return;
+    }
+    const menu = {
+      Digit1: 'radio', Digit2: 'tv', Digit3: 'gallery', Digit4: 'about', Digit5: 'press',
+      Numpad1: 'radio', Numpad2: 'tv', Numpad3: 'gallery', Numpad4: 'about', Numpad5: 'press'
+    };
+    const dest = menu[e.code] || menu[e.key];
+    if (dest) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      toParent({ type: 'nav', to: dest });
+    }
   }, true);
 
   setInterval(status, 500);

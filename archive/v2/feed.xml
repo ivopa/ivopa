@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+<title>[indistinct voices over PA] - news</title>
+<link href="https://example.org/feed.xml" rel="self"/>
+<link href="https://example.org/"/>
+<id>https://example.org/</id>
+<updated>2026-12-17T00:00:00Z</updated>
+<author><name>[indistinct voices over PA]</name></author>
+<entry>
+<title>CULTVR LAB Garden - DJ set (Cardiff, Wales)</title>
+<link href="https://www.cultvr.cymru/events/wax-tailor/"/>
+<id>https://www.cultvr.cymru/events/wax-tailor/</id>
+<updated>2026-10-17T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Live A/V @ Patchlab 2026 (Krakow, Poland)</title>
+<link href="https://en.patchlab.pl/artists/mourad-bncr/"/>
+<id>https://en.patchlab.pl/artists/mourad-bncr/</id>
+<updated>2026-10-16T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Crossed Circuits @ Fulldome UK 2026 - DJ set</title>
+<link href="https://www.cultvr.cymru/events/crossed-circuits/"/>
+<id>https://www.cultvr.cymru/events/crossed-circuits/</id>
+<updated>2026-10-09T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Intersection - Installation @ Sillages (MTL)</title>
+<link href="https://www.facebook.com/events/caserne-26/sillages-3/2625241804539721/"/>
+<id>https://www.facebook.com/events/caserne-26/sillages-3/2625241804539721/</id>
+<updated>2026-04-16T00:00:00Z</updated>
+</entry>
+<entry>
+<title>CHANNELS II - Installation @ Sillages (MTL)</title>
+<link href="https://www.facebook.com/mappmtl/posts/-caserne-26-%F0%9D%97%94%F0%9D%97%A8%F0%9D%97%9D%F0%9D%97%A2%F0%9D%97%A8%F0%9D%97%A5%F0%9D%97%97%F0%9D%97%9B%F0%9D%97%A8%F0%9D%97%9C-mapp-x-sillages-open-studio-culture-liquide-bandes-magn%C3%A9t/1285203570276952/"/>
+<id>https://www.facebook.com/mappmtl/posts/-caserne-26-%F0%9D%97%94%F0%9D%97%A8%F0%9D%97%9D%F0%9D%97%A2%F0%9D%97%A8%F0%9D%97%A5%F0%9D%97%97%F0%9D%97%9B%F0%9D%97%A8%F0%9D%97%9C-mapp-x-sillages-open-studio-culture-liquide-bandes-magn%C3%A9t/1285203570276952/</id>
+<updated>2024-05-22T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Live @ EXPERIENCE 5 - MUTEK25 (MTL)</title>
+<link href="https://montreal.mutek.org/fr/programmation/performances?date=24.08"/>
+<id>https://montreal.mutek.org/fr/programmation/performances?date=24.08</id>
+<updated>2024-08-24T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Live @ Tasmeem 2024 (VCU Arts, Doha, Qatar)</title>
+<link href="https://tasmeem.qatar.vcu.edu/events/innovative-media-studio-open-studio/"/>
+<id>https://tasmeem.qatar.vcu.edu/events/innovative-media-studio-open-studio/</id>
+<updated>2024-03-02T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Live @ vol. x @ 7 Doigts de la Main (MTL)</title>
+<link href="https://fr.ra.co/events/1815832"/>
+<id>https://fr.ra.co/events/1815832</id>
+<updated>2023-12-09T00:00:00Z</updated>
+</entry>
+<entry>
+<title>Live @ Usine C - Akousma 19 - (MTL)</title>
+<link href="https://akousma.ca/Programmation-Akousma-19"/>
+<id>https://akousma.ca/Programmation-Akousma-19</id>
+<updated>2023-10-18T00:00:00Z</updated>
+</entry>
+<entry>
+<title>CHANNELS - Installation @ FME 2023 - (Rouyn)</title>
+<link href="https://example.org/#about"/>
+<id>https://example.org/#about</id>
+<updated>2023-09-01T00:00:00Z</updated>
+</entry>
+<entry>
+<title>CHANNELS - Installation @ Sillages (MTL)</title>
+<link href="https://example.org/#about"/>
+<id>https://example.org/#about</id>
+<updated>2023-08-23T00:00:00Z</updated>
+</entry>
+</feed>

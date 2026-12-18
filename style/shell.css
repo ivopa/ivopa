@@ -17,6 +17,26 @@
 body.is-article-visible #station-view, body.is-station-visible #station-view { display: block; }
 body.is-station-visible #wrapper { visibility: hidden; }
 
+/* ---------- Yellow subtitle (bottom, above credits cube) ---------- */
+.page-subtitle {
+  position: fixed;
+  left: 0; right: 0;
+  bottom: calc(var(--ft-h) + 50px);
+  z-index: 14;
+  padding: 0 1rem;
+  text-align: center;
+  font-size: 16px;
+  font-style: italic;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: lowercase;
+  color: #ffe24a;
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.95), 0 1px 2px rgba(0, 0, 0, 1);
+  display: none;
+  pointer-events: none;
+}
+.page-subtitle.show { display: block; }
+
 /* ---------- Sections (news, works, contact): framed like the stations ---------- */
 
 body.is-article-visible #wrapper { justify-content: flex-start; padding: var(--sv-top) 20px 20px; }
