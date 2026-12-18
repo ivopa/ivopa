@@ -1,8 +1,8 @@
-/* Phones: "hide info" and "about" leave the picture and sit in a slim bar under the station */
+/* Phones: "visual", "hide info" and "about" leave the picture and sit in a slim bar under the station */
 (() => {
   const station = document.querySelector('.station');
   const wrapper = document.getElementById('viz-wrapper');
-  const btns = ['explain-btn', 'toggle-sidebar'].map(id => document.getElementById(id)).filter(Boolean);
+  const btns = ['cycle-vis-btn', 'explain-btn', 'toggle-sidebar'].map(id => document.getElementById(id)).filter(Boolean);
   if (!station || !wrapper || !btns.length) return;
   const home = btns[0].parentNode; // .viz-tools, top-right of the picture
   const bar = document.createElement('div');

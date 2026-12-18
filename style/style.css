@@ -170,6 +170,7 @@ a:hover { border-bottom-color: transparent; }
 
 /* ---------- Buttons (outlined, 4px corners, light weight) ---------- */
 
+#cycle-vis-btn,
 #toggle-sidebar,
 #explain-btn,
 .action-btn,
@@ -197,7 +198,8 @@ a:hover { border-bottom-color: transparent; }
   padding: 0 0.8rem 0 1rem;
   text-transform: lowercase;
 }
-/* About: opens the station's text (radio: transmission visual, tv: overlay) */
+/* Visual + About: top-right station tools (About opens the station's text) */
+#cycle-vis-btn,
 #explain-btn {
   position: absolute;
   top: calc(14px + 2rem + 6px);
@@ -212,7 +214,9 @@ a:hover { border-bottom-color: transparent; }
   padding: 0 0.9rem;
   text-transform: lowercase;
 }
+#cycle-vis-btn:hover,
 #explain-btn:hover { background-color: rgba(60, 64, 68, 0.9); }
+#cycle-vis-btn.on,
 #explain-btn.on { background-color: var(--fg); color: #000; }
 #toggle-sidebar:hover { background-color: rgba(60, 64, 68, 0.9); }
 #toggle-sidebar:active { background-color: rgba(90, 94, 98, 0.9); }
@@ -515,7 +519,7 @@ html.embed body { background: transparent; justify-content: flex-start; }
 html.mini body { padding: 0; overflow: hidden; }
 html.mini .station { width: 100vw; height: 100vh; aspect-ratio: auto; border: 0; border-radius: 0; }
 html.mini #viz-wrapper { height: 100%; aspect-ratio: auto; flex: 1; }
-html.mini #sidebar, html.mini #toggle-sidebar, html.mini #explain-btn { display: none; }
+html.mini #sidebar, html.mini #cycle-vis-btn, html.mini #toggle-sidebar, html.mini #explain-btn { display: none; }
 html.mini #start-screen::before, html.mini #status-msg { display: none; }
 html.mini #start-btn { padding: 0.3rem; font-size: max(11px, 0.5rem); min-width: 0; border: 0; }
 
@@ -560,7 +564,7 @@ html.mini #start-btn { padding: 0.3rem; font-size: max(11px, 0.5rem); min-width:
 
 /* Phones: hide info / about in a slim bar under the station (moved there by mobile_bar.js) */
 .station-bar { display: flex; gap: 6px; padding: 6px 8px; border-top: 1px solid var(--line); background: #000; }
-.station-bar #toggle-sidebar, .station-bar #explain-btn { position: static; flex: 1; height: 2.2rem; padding: 0 0.6rem; }
+.station-bar #cycle-vis-btn, .station-bar #toggle-sidebar, .station-bar #explain-btn { position: static; flex: 1; height: 2.2rem; padding: 0 0.6rem; }
 html.mini .station-bar { display: none; }
 
 /* Main actions (keep / copy / request, tv and gallery transport): inverted for contrast */
@@ -573,11 +577,11 @@ html.mini .station-bar { display: none; }
 /* Keyboard focus: always visible (WCAG 2.4.7) */
 button:focus-visible, a:focus-visible { outline: 2px solid var(--fg); outline-offset: 2px; }
 .action-row.invert .action-btn:focus-visible { outline: 2px solid #000; outline-offset: -4px; }
-#toggle-sidebar:focus-visible, #explain-btn:focus-visible { outline-offset: 3px; }
+#cycle-vis-btn:focus-visible, #toggle-sidebar:focus-visible, #explain-btn:focus-visible { outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
 
 /* Buttons: full white, regular weight (the light weight read as grey at small sizes) */
-#toggle-sidebar, #explain-btn, .action-btn, #start-btn { font-weight: 500; color: #fff; }
+#cycle-vis-btn, #toggle-sidebar, #explain-btn, .action-btn, #start-btn { font-weight: 500; color: #fff; }
 .action-row.invert .action-btn { color: #000; font-weight: 600; }
 
 /* ---------- Station page: title like the home page's section titles ("works"), frame like its sections ---------- */
@@ -620,11 +624,13 @@ html.mini .viz-tools { display: none; }
 /* White buttons: black, bold text, even when disabled */
 .action-row.invert .action-btn, .action-row.invert .action-btn:disabled { color: #000; font-weight: 700; opacity: 1; }
 .action-row.invert .action-btn:disabled { cursor: not-allowed; }
+#cycle-vis-btn.on,
 #explain-btn.on { color: #000; font-weight: 700; }
 
 /* visual / hide info / about: grey, so they read as buttons over the dark picture */
 #cycle-vis-btn, #toggle-sidebar, #explain-btn { background: rgba(70, 74, 78, 0.92); }
 #cycle-vis-btn:hover, #toggle-sidebar:hover, #explain-btn:hover { background: rgba(95, 99, 103, 0.95); }
+#cycle-vis-btn.on,
 #explain-btn.on { background: #fff; }
 
 /* Easter egg: two distant eyes inside the picture (script/eyes.js) */
